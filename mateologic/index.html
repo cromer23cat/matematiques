@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MATELOGIC - Practica el Càlcul Mental</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Google: Nunito / Fredoka / Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tone.js per a efectes de so -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #ffffff;
+            color: #1e293b;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* RUSC D'HEXÀGONS (ESTIL PARAULÒGIC / MATELOGIC) */
+        .honeycomb-grid {
+            position: relative;
+            width: 276px;
+            height: 256px;
+            margin: 0 auto;
+        }
+
+        .hex-wrapper {
+            position: absolute;
+            width: 84px;
+            height: 96px;
+            cursor: pointer;
+            transition: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1);
+            filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.08));
+        }
+
+        .hex-wrapper:active:not(.used-tile) {
+            transform: scale(0.92);
+        }
+
+        /* Posicions exactes del rusc de 7 hexàgons (2 - 3 - 2) */
+        .hex-pos-0 { top: 0px; left: 50px; }     /* Dalt Esquerra */
+        .hex-pos-1 { top: 0px; left: 142px; }    /* Dalt Dreta */
+        .hex-pos-2 { top: 80px; left: 4px; }     /* Mig Esquerra */
+        .hex-pos-center { top: 80px; left: 96px; z-index: 10; } /* Centre (Vermell obligatori) */
+        .hex-pos-3 { top: 80px; left: 188px; }   /* Mig Dreta */
+        .hex-pos-4 { top: 160px; left: 50px; }   /* Baix Esquerra */
+        .hex-pos-5 { top: 160px; left: 142px; }  /* Baix Dreta */
+
+        .hex-shape {
+            width: 100%;
+            height: 100%;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.1rem;
+            font-weight: 800;
+            color: #ffffff;
+            transition: background-color 0.15s ease, opacity 0.15s ease;
+        }
+
+        /* Colors oficials de Matelogic */
+        .hex-blue .hex-shape {
+            background-color: #219ebc;
+        }
+        .hex-blue:hover:not(.used-tile) .hex-shape {
+            background-color: #1b86a0;
+        }
+
+        /* Hexàgon central vermell amb doble vora */
+        .hex-red .hex-shape {
+            background-color: #e63946;
+            position: relative;
+        }
+        .hex-red .hex-inner-border {
+            position: absolute;
+            inset: 4px;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            border: 2px solid rgba(255, 255, 255, 0.55);
+            background-color: #e63946;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        /* Efecte de vora blanca interior simulada amb doble polígon */
+        .hex-red-outer {
+            width: 100%;
+            height: 100%;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            background-color: #e63946;
+            padding: 4px;
+        }
+        .hex-red-mid {
+            width: 100%;
+            height: 100%;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            background-color: rgba(255, 255, 255, 0.75);
+            padding: 2px;
+        }
+        .hex-red-core {
+            width: 100%;
+            height: 100%;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            background-color: #e63946;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.1rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        /* Fitxa ja utilitzada a l'expressió actual */
+        .used-tile {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        /* Cursor parpellejant vermell a la barra d'expressió */
+        .blinking-cursor {
+            display: inline-block;
+            width: 6px;
+            height: 26px;
+            background-color: #f28482;
+            border-radius: 2px;
+            animation: blink 1s step-end infinite;
+            vertical-align: middle;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* Botons d'operadors i accions */
+        .calc-key {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+            transition: all 0.1s ease;
+        }
+        .calc-key:active {
+            transform: translateY(2px);
+            background-color: #f8fafc;
+            box-shadow: none;
+        }
+
+        .action-pill {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            transition: all 0.1s ease;
+        }
+        .action-pill:active {
+            transform: translateY(2px);
+            background-color: #f8fafc;
+        }
+
+        .submit-pill {
+            background-color: #e63946;
+            color: #ffffff;
+            box-shadow: 0 3px 6px rgba(230, 57, 70, 0.25);
+            transition: all 0.1s ease;
+        }
+        .submit-pill:hover {
+            background-color: #d62839;
+        }
+        .submit-pill:active {
+            transform: translateY(2px);
+        }
+
+        .op-disabled {
+            opacity: 0.25;
+            pointer-events: none;
+            background-color: #f1f5f9;
+        }
+
+        .shake-anim {
+            animation: shake 0.35s ease-in-out;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center bg-white pb-8">
+
+    <!-- BARRA SUPERIOR -->
+    <header class="w-full max-w-3xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100">
+        <div class="flex items-center gap-1.5 sm:gap-2">
+            <button id="helpBtn" class="w-7 h-7 rounded-full border border-slate-400 text-slate-600 flex items-center justify-center text-xs font-bold hover:bg-slate-100 transition" title="Com es juga?">
+                i
+            </button>
+            <button id="modeBtn" onclick="openModesModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#8ecae6] bg-[#f0f9ff] text-[#0284c7] text-xs font-extrabold hover:bg-[#e0f2fe] transition">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                    <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                    <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                    <circle cx="17.5" cy="17.5" r="3.5"></circle>
+                </svg>
+                <span id="modeLabel">Clàssic</span>
+            </button>
+            <button onclick="openCustomPuzzleModal()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-amber-300 bg-amber-50 text-amber-800 text-xs font-extrabold hover:bg-amber-100 transition" title="Crea el teu propi repte">
+                <span>✏️ Personalitza</span>
+            </button>
+            <button onclick="openStatsModal()" class="w-7 h-7 rounded-full border border-slate-200 bg-slate-50 text-slate-700 flex items-center justify-center text-xs hover:bg-slate-100 transition" title="Estadístiques i filtre d'operadors">
+                ⚙️
+            </button>
+        </div>
+
+        <!-- SELECTOR DE DIFICULTAT -->
+        <div id="difficultySelector" class="flex items-center bg-slate-100 p-1 rounded-full border border-slate-200/80">
+            <button id="diff-facil" onclick="setDifficulty('facil')" class="px-2.5 py-1 rounded-full text-xs font-extrabold transition bg-white text-[#219ebc] shadow-xs">
+                Fàcil
+            </button>
+            <button id="diff-mitja" onclick="setDifficulty('mitja')" class="px-2.5 py-1 rounded-full text-xs font-extrabold transition text-slate-500 hover:text-slate-700">
+                Mitjà
+            </button>
+            <button id="diff-dificil" onclick="setDifficulty('dificil')" class="px-2.5 py-1 rounded-full text-xs font-extrabold transition text-slate-500 hover:text-slate-700">
+                Difícil
+            </button>
+        </div>
+
+        <!-- LOGOTIP MATELOGIC -->
+        <div class="flex items-center select-none tracking-tight text-2xl font-black">
+            <span class="text-slate-900">MATE</span>
+            <span class="text-[#219ebc]">L</span>
+            <!-- Hexàgon vermell fent de O -->
+            <span class="inline-flex items-center justify-center mx-0.5 relative w-6 h-7">
+                <svg viewBox="0 0 100 115" class="w-full h-full">
+                    <polygon points="50,2 98,29 98,86 50,113 2,86 2,29" fill="#e63946"/>
+                    <polygon points="50,14 86,35 86,80 50,101 14,80 14,35" fill="none" stroke="#ffffff" stroke-width="6"/>
+                </svg>
+            </span>
+            <span class="text-[#219ebc]">GIC</span>
+        </div>
+    </header>
+
+    <!-- BANNER CONTRARELLOTGE / REPTE DEL DIA -->
+    <div id="modeBanner" class="hidden w-full max-w-md px-4 mt-2">
+        <div class="w-full rounded-2xl px-4 py-2 bg-slate-900 text-white flex items-center justify-between text-xs font-extrabold shadow-sm">
+            <span id="modeBannerTitle">⏱️ Contrarellotge</span>
+            <span id="timerDisplay" class="text-base font-black text-amber-400">02:00</span>
+        </div>
+    </div>
+
+    <!-- CONTINGUT PRINCIPAL -->
+    <main class="w-full max-w-md px-4 flex flex-col items-center mt-3 gap-4">
+
+        <!-- TARGETA DE MARCADORS (OBJECTIU / SOLUCIONS / PUNTS) -->
+        <div class="w-full bg-white rounded-2xl border border-slate-200/90 shadow-sm grid grid-cols-3 divide-x divide-slate-100 py-3">
+            <!-- Objectiu -->
+            <div class="flex flex-col items-center justify-center px-2">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">OBJECTIU</span>
+                <span id="targetDisplay" class="text-3xl font-black text-slate-800 mt-0.5">150</span>
+            </div>
+            <!-- Solucions trobades -->
+            <div class="flex flex-col items-center justify-center px-2 cursor-pointer hover:bg-slate-50 transition" onclick="openSolutionsModal()" title="Clica per veure les solucions trobades">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                    SOLUCIONS
+                    <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                    </svg>
+                </span>
+                <div class="mt-0.5 flex items-baseline gap-1">
+                    <span id="foundCount" class="text-3xl font-black text-[#e63946]">0</span>
+                    <span id="totalPossibleLabel" class="text-xs font-extrabold text-slate-400">/ 20+</span>
+                </div>
+            </div>
+            <!-- Punts -->
+            <div class="flex flex-col items-center justify-center px-2">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">PUNTS</span>
+                <span id="pointsDisplay" class="text-3xl font-black text-slate-800 mt-0.5">0</span>
+            </div>
+        </div>
+
+        <!-- NIVELL I BARRA DE PROGRÉS -->
+        <div class="w-full flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+                <div class="text-sm font-extrabold text-slate-700">
+                    Nivell: <span id="rankLabel" class="text-[#e63946]">Principiant</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="newPuzzle()" class="w-8 h-8 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 flex items-center justify-center transition" title="Nou repte">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                    </button>
+                    <button onclick="shareProgress()" class="flex items-center gap-1.5 px-3 py-1 rounded-full border border-emerald-300 bg-emerald-50/70 hover:bg-emerald-100/70 text-emerald-700 text-xs font-extrabold transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path>
+                        </svg>
+                        <span id="shareBtnText">Comparteix [0/20+]</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Barra lliscant de nivell -->
+            <div class="w-full pt-1">
+                <div class="relative w-full h-2 bg-slate-200 rounded-full flex items-center">
+                    <div id="progressBarFill" class="h-full bg-[#1e293b] rounded-full transition-all duration-300" style="width: 0%;"></div>
+                    <!-- Fites de la barra -->
+                    <div class="absolute left-0 w-1.5 h-3.5 bg-slate-300 rounded-full"></div>
+                    <div class="absolute left-1/2 -translate-x-1/2 w-1.5 h-3.5 bg-slate-300 rounded-full"></div>
+                    <div class="absolute right-0 w-1.5 h-3.5 bg-slate-300 rounded-full"></div>
+                    <!-- Cercle indicador actual -->
+                    <div id="progressKnob" class="absolute w-4 h-4 bg-[#1e293b] rounded-full shadow border-2 border-white transition-all duration-300 -ml-2" style="left: 0%;"></div>
+                </div>
+                <div class="flex justify-between text-[11px] font-bold text-slate-400 mt-1.5">
+                    <span>Principiant</span>
+                    <span>Mestre/a</span>
+                    <span>Geni</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- BARRA D'EXPRESSIÓ MATEMÀTICA -->
+        <div class="w-full flex items-center gap-2 mt-1">
+            <button onclick="moveCursor(-1)" class="w-10 h-14 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 font-bold flex items-center justify-center shadow-sm active:scale-95 transition">
+                ‹
+            </button>
+            <div id="expressionBox" class="flex-1 h-14 rounded-2xl border-2 border-slate-200 bg-white px-4 flex items-center justify-between overflow-x-auto shadow-inner">
+                <div id="expressionContent" class="flex items-center gap-1 text-2xl font-extrabold text-slate-800 whitespace-nowrap">
+                    <span class="blinking-cursor"></span>
+                </div>
+                <span id="livePreview" class="text-sm font-extrabold text-slate-400 ml-2"></span>
+            </div>
+            <button onclick="moveCursor(1)" class="w-10 h-14 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 font-bold flex items-center justify-center shadow-sm active:scale-95 transition">
+                ›
+            </button>
+        </div>
+
+        <!-- RUSC D'HEXÀGONS -->
+        <div class="my-2">
+            <div id="honeycomb" class="honeycomb-grid">
+                <!-- Es genera dinàmicament via JS -->
+            </div>
+        </div>
+
+        <!-- TECLAT D'OPERADORS I PARÈNTESIS -->
+        <div class="w-full grid grid-cols-6 gap-2 mt-1">
+            <button id="key-op-+" onclick="addToken('op', '+')" class="calc-key h-12 rounded-xl text-xl font-black text-slate-800 flex items-center justify-center">+</button>
+            <button id="key-op--" onclick="addToken('op', '-')" class="calc-key h-12 rounded-xl text-xl font-black text-slate-800 flex items-center justify-center">−</button>
+            <button id="key-op-*" onclick="addToken('op', '*')" class="calc-key h-12 rounded-xl text-xl font-black text-slate-800 flex items-center justify-center">×</button>
+            <button id="key-op-/" onclick="addToken('op', '/')" class="calc-key h-12 rounded-xl text-xl font-black text-slate-800 flex items-center justify-center">÷</button>
+            <button onclick="addToken('paren', '(')" class="calc-key h-12 rounded-xl text-xl font-black text-slate-800 flex items-center justify-center">(</button>
+            <button onclick="addToken('paren', ')')" class="calc-key h-12 rounded-xl text-xl font-black text-slate-800 flex items-center justify-center">)</button>
+        </div>
+
+        <!-- BOTONS D'ACCIÓ INFERIORS -->
+        <div class="w-full grid grid-cols-3 gap-2.5 mt-1">
+            <button onclick="deleteToken()" class="action-pill h-12 rounded-full text-sm font-extrabold text-slate-700 flex items-center justify-center">
+                Suprimeix
+            </button>
+            <button onclick="shuffleOuterHexagons()" class="action-pill h-12 rounded-full text-slate-700 flex items-center justify-center" title="Barrejar números">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                </svg>
+            </button>
+            <button onclick="submitExpression()" class="submit-pill h-12 rounded-full text-sm font-extrabold flex items-center justify-center">
+                Introdueix
+            </button>
+        </div>
+
+    </main>
+
+    <!-- MISSATGE FLOTANT (TOAST) -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-5 py-2.5 rounded-full text-sm font-bold shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 z-50 text-center">
+        Missatge
+    </div>
+
+    <!-- MODAL DE SOLUCIONS / AJUDA -->
+    <div id="modalBackdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100">
+            <div class="flex justify-between items-center mb-3">
+                <h3 id="modalTitle" class="text-xl font-black text-slate-800">Solucions</h3>
+                <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
+            </div>
+            <div id="modalBody" class="text-sm text-slate-600 space-y-2 max-h-72 overflow-y-auto">
+                <!-- Contingut dinàmic -->
+            </div>
+            <div class="mt-5 flex gap-2">
+                <button id="hintBtn" onclick="revealHint()" class="flex-1 py-2.5 rounded-full bg-[#f0f9ff] text-[#0284c7] border border-[#8ecae6] font-extrabold text-xs hover:bg-[#e0f2fe] transition">
+                    💡 Pista / Exemple
+                </button>
+                <button id="modalCloseBtn" onclick="closeModal()" class="flex-1 py-2.5 rounded-full bg-slate-800 text-white font-extrabold text-xs hover:bg-slate-700 transition">
+                    Tancar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PER PERSONALITZAR EL REPTE -->
+    <div id="customModalBackdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100">
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="text-xl font-black text-slate-800">Crea el teu repte</h3>
+                <button onclick="closeCustomModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
+            </div>
+            <p class="text-xs text-slate-500 mb-4">Tria l'objectiu i els 7 números del rusc per practicar combinacions a mida.</p>
+            
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-extrabold uppercase text-slate-500 mb-1">Número Objectiu</label>
+                    <input id="customTargetInput" type="number" min="1" max="9999" value="150" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 font-black text-lg text-slate-800 focus:outline-none focus:border-[#219ebc]">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold uppercase text-[#e63946] mb-1">Número Central (Vermell)</label>
+                    <input id="customCenterInput" type="number" min="1" max="999" value="9" class="w-full px-3.5 py-2 rounded-xl border-2 border-[#e63946]/40 bg-red-50/30 font-black text-lg text-[#e63946] focus:outline-none focus:border-[#e63946]">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold uppercase text-[#219ebc] mb-1">6 Números Exteriors (Blaus)</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <input id="customOuter0" type="number" min="1" max="999" value="8" class="px-2 py-2 rounded-xl border border-[#219ebc]/40 bg-sky-50/30 text-center font-black text-base text-slate-800 focus:outline-none focus:border-[#219ebc]">
+                        <input id="customOuter1" type="number" min="1" max="999" value="5" class="px-2 py-2 rounded-xl border border-[#219ebc]/40 bg-sky-50/30 text-center font-black text-base text-slate-800 focus:outline-none focus:border-[#219ebc]">
+                        <input id="customOuter2" type="number" min="1" max="999" value="2" class="px-2 py-2 rounded-xl border border-[#219ebc]/40 bg-sky-50/30 text-center font-black text-base text-slate-800 focus:outline-none focus:border-[#219ebc]">
+                        <input id="customOuter3" type="number" min="1" max="999" value="1" class="px-2 py-2 rounded-xl border border-[#219ebc]/40 bg-sky-50/30 text-center font-black text-base text-slate-800 focus:outline-none focus:border-[#219ebc]">
+                        <input id="customOuter4" type="number" min="1" max="999" value="6" class="px-2 py-2 rounded-xl border border-[#219ebc]/40 bg-sky-50/30 text-center font-black text-base text-slate-800 focus:outline-none focus:border-[#219ebc]">
+                        <input id="customOuter5" type="number" min="1" max="999" value="7" class="px-2 py-2 rounded-xl border border-[#219ebc]/40 bg-sky-50/30 text-center font-black text-base text-slate-800 focus:outline-none focus:border-[#219ebc]">
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-5 flex gap-2">
+                <button onclick="closeCustomModal()" class="flex-1 py-2.5 rounded-full bg-slate-100 text-slate-700 font-extrabold text-xs hover:bg-slate-200 transition">
+                    Cancel·lar
+                </button>
+                <button onclick="copyCustomLink()" class="flex-1 py-2.5 rounded-full bg-[#f0f9ff] text-[#0284c7] border border-[#8ecae6] font-extrabold text-xs hover:bg-[#e0f2fe] transition">
+                    🔗 Copia enllaç
+                </button>
+                <button onclick="applyCustomPuzzle()" class="flex-1 py-2.5 rounded-full bg-[#e63946] text-white font-extrabold text-xs hover:bg-[#d62839] transition shadow-sm">
+                    Comença
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE MODES DE JOC -->
+    <div id="modesModalBackdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100">
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="text-xl font-black text-slate-800">Modes de joc</h3>
+                <button onclick="closeModesModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
+            </div>
+            <div class="space-y-2.5 text-left">
+                <button onclick="selectGameMode('classic')" class="w-full p-3.5 rounded-2xl border-2 border-slate-100 hover:border-[#219ebc] bg-slate-50/60 flex flex-col transition text-left">
+                    <span class="font-black text-sm text-slate-800">🎯 Mode Clàssic</span>
+                    <span class="text-xs text-slate-500 mt-0.5">El número vermell central és obligatori en totes les operacions.</span>
+                </button>
+                <button onclick="selectGameMode('lliure')" class="w-full p-3.5 rounded-2xl border-2 border-slate-100 hover:border-[#219ebc] bg-slate-50/60 flex flex-col transition text-left">
+                    <span class="font-black text-sm text-slate-800">🕊️ Mode Lliure</span>
+                    <span class="text-xs text-slate-500 mt-0.5">Pots combinar qualsevol fitxa del rusc sense obligació del centre.</span>
+                </button>
+                <button onclick="selectGameMode('diari')" class="w-full p-3.5 rounded-2xl border-2 border-amber-200 hover:border-amber-400 bg-amber-50/50 flex flex-col transition text-left">
+                    <span class="font-black text-sm text-amber-900">📅 Repte del Dia</span>
+                    <span class="text-xs text-amber-700 mt-0.5">Un repte fix diari igual per a tothom!</span>
+                </button>
+                <button onclick="selectGameMode('contrarellotge')" class="w-full p-3.5 rounded-2xl border-2 border-rose-200 hover:border-rose-400 bg-rose-50/50 flex flex-col transition text-left">
+                    <span class="font-black text-sm text-rose-900">⏱️ Contrarellotge (120s)</span>
+                    <span class="text-xs text-rose-700 mt-0.5">Troba el màxim de solucions abans que s'acabi el temps (2 minuts)!</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL D'ESTADÍSTIQUES I FILTRE D'OPERADORS -->
+    <div id="statsModalBackdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100">
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="text-xl font-black text-slate-800">Estadístiques i Aula</h3>
+                <button onclick="closeStatsModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
+            </div>
+
+            <!-- Resum d'estadístiques guardades -->
+            <div class="grid grid-cols-3 gap-2 mb-4">
+                <div class="bg-slate-50 p-2.5 rounded-2xl border border-slate-100 text-center">
+                    <div id="statTotalSol" class="text-xl font-black text-[#219ebc]">0</div>
+                    <div class="text-[10px] font-extrabold text-slate-400 uppercase">Solucions</div>
+                </div>
+                <div class="bg-slate-50 p-2.5 rounded-2xl border border-slate-100 text-center">
+                    <div id="statBestPts" class="text-xl font-black text-[#e63946]">0</div>
+                    <div class="text-[10px] font-extrabold text-slate-400 uppercase">Rècord pts</div>
+                </div>
+                <div class="bg-slate-50 p-2.5 rounded-2xl border border-slate-100 text-center">
+                    <div id="statTutiCount" class="text-xl font-black text-amber-500">0</div>
+                    <div class="text-[10px] font-extrabold text-slate-400 uppercase">Super-7</div>
+                </div>
+            </div>
+
+            <!-- Filtre d'operacions permeses -->
+            <div class="border-t border-slate-100 pt-3">
+                <div class="text-xs font-extrabold uppercase text-slate-500 mb-2">Operadors permesos (Mode Aula)</div>
+                <div class="grid grid-cols-4 gap-2">
+                    <button id="toggleOp-+" onclick="toggleOperator('+')" class="py-2 rounded-xl font-black text-lg border-2 border-[#219ebc] bg-[#f0f9ff] text-[#0284c7]">+</button>
+                    <button id="toggleOp--" onclick="toggleOperator('-')" class="py-2 rounded-xl font-black text-lg border-2 border-[#219ebc] bg-[#f0f9ff] text-[#0284c7]">−</button>
+                    <button id="toggleOp-*" onclick="toggleOperator('*')" class="py-2 rounded-xl font-black text-lg border-2 border-[#219ebc] bg-[#f0f9ff] text-[#0284c7]">×</button>
+                    <button id="toggleOp-/" onclick="toggleOperator('/')" class="py-2 rounded-xl font-black text-lg border-2 border-[#219ebc] bg-[#f0f9ff] text-[#0284c7]">÷</button>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1.5">Desactiva operadors per practicar només sumes/restes amb alumnes de primària.</p>
+            </div>
+
+            <button onclick="closeStatsModal()" class="mt-5 w-full py-2.5 rounded-full bg-slate-800 text-white font-extrabold text-xs hover:bg-slate-700 transition">
+                Fet
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ESTAT GLOBAL DE L'APLICACIÓ
+         */
+        const game = {
+            difficulty: 'facil',  // 'facil', 'mitja', 'dificil'
+            mode: 'classic',      // 'classic', 'lliure', 'diari', 'contrarellotge'
+            allowedOps: { '+': true, '-': true, '*': true, '/': true },
+            target: 150,
+            centerNum: 9,
+            outerNums: [8, 5, 2, 1, 6, 7],
+            tokens: [],           // Array d'objectes: { type: 'num'|'op'|'paren', value: string|number, hexId?: string }
+            cursorIndex: 0,       // Posició actual del cursor dins de tokens
+            foundSolutions: [],   // Array d'objectes: { expr: string, canonical: string, points: number, isTuti: boolean }
+            sampleSolutions: [],  // Solucions trobades automàticament pel motor per validar i donar pistes
+            totalPossible: 20,
+            points: 0,
+            timerSeconds: 120,
+            timerInterval: null,
+            stats: {
+                totalSolutions: 0,
+                bestPoints: 0,
+                tutiCount: 0
+            }
+        };
+
+        // Carregar estadístiques locals
+        function loadStats() {
+            try {
+                const saved = localStorage.getItem('matelogic_stats_v1');
+                if (saved) {
+                    game.stats = { ...game.stats, ...JSON.parse(saved) };
+                }
+            } catch (e) {}
+        }
+
+        function saveStats() {
+            try {
+                localStorage.setItem('matelogic_stats_v1', JSON.stringify(game.stats));
+            } catch (e) {}
+        }
+
+        // Generador pseudoaleatori amb llavor per al Repte del Dia
+        function seededRandom(seed) {
+            let x = Math.sin(seed++) * 10000;
+            return x - Math.floor(x);
+        }
+
+        function getDailySeed() {
+            const d = new Date();
+            return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+        }
+
+        // Sintetitzador d'àudio amb Tone.js
+        let synth = null;
+        function playSound(type) {
+            try {
+                if (typeof Tone === 'undefined') return;
+                if (!synth) {
+                    synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                    synth.volume.value = -8;
+                }
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const now = Tone.now();
+                if (type === 'tap') {
+                    synth.triggerAttackRelease("C5", "32n", now);
+                } else if (type === 'success') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5"], "16n", now);
+                } else if (type === 'error') {
+                    synth.triggerAttackRelease(["F3", "E3"], "16n", now);
+                }
+            } catch (e) {
+                // Ignorar errors d'àudio si el navegador bloqueja l'autoplay
+            }
+        }
+
+        function setDifficulty(level) {
+            game.difficulty = level;
+            const levels = ['facil', 'mitja', 'dificil'];
+            levels.forEach(lvl => {
+                const btn = document.getElementById(`diff-${lvl}`);
+                if (lvl === level) {
+                    btn.className = "px-2.5 py-1 rounded-full text-xs font-extrabold transition bg-white text-[#219ebc] shadow-xs";
+                } else {
+                    btn.className = "px-2.5 py-1 rounded-full text-xs font-extrabold transition text-slate-500 hover:text-slate-700";
+                }
+            });
+
+            const names = { facil: 'Fàcil', mitja: 'Mitjà', dificil: 'Difícil' };
+            showToast(`Dificultat: ${names[level]}`);
+            newPuzzle(false);
+        }
+
+        function generateDynamicPuzzle(useDailySeed = false) {
+            // Configuració segons la dificultat escollida
+            let pool = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+            let minTarget = 20, maxTarget = 85;
+            let minSolutions = 5;
+
+            if (game.difficulty === 'mitja' || useDailySeed) {
+                pool = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12];
+                minTarget = 70;
+                maxTarget = 190;
+                minSolutions = 5;
+            } else if (game.difficulty === 'dificil') {
+                pool = [3, 4, 6, 7, 8, 9, 11, 12, 15, 20, 25];
+                minTarget = 160;
+                maxTarget = 450;
+                minSolutions = 3;
+            }
+
+            let seed = getDailySeed();
+            const rand = () => useDailySeed ? seededRandom(seed++) : Math.random();
+
+            let best = null;
+
+            for (let attempt = 0; attempt < 60; attempt++) {
+                const shuffled = [...pool].sort(() => rand() - 0.5);
+                const center = shuffled[0];
+                const outer = shuffled.slice(1, 7);
+                const all = [center, ...outer];
+
+                // Generem candidats d'objectiu adequats al nivell
+                let targetCandidates = [];
+                if (game.difficulty === 'facil' && !useDailySeed) {
+                    targetCandidates = [
+                        (center + outer[0]) * outer[1],
+                        center * (outer[0] + outer[1]),
+                        (center * outer[0]) + outer[1] + outer[2],
+                        (outer[0] + outer[1] + outer[2]) * center
+                    ];
+                } else if (game.difficulty === 'mitja' || useDailySeed) {
+                    targetCandidates = [
+                        (center + outer[0]) * (outer[1] + outer[2]),
+                        center * (outer[0] + outer[1] + outer[2]),
+                        (center * outer[0]) + (outer[1] * outer[2]),
+                        (center + outer[0] + outer[1]) * outer[2]
+                    ];
+                } else {
+                    targetCandidates = [
+                        (center * outer[0]) + (outer[1] * outer[2]) + outer[3],
+                        (center + outer[0]) * (outer[1] + outer[2]) - outer[3],
+                        center * (outer[0] + outer[1]) + (outer[2] * outer[3]),
+                        (outer[0] * outer[1]) + (center * outer[2]) - outer[3]
+                    ];
+                }
+
+                targetCandidates = targetCandidates.filter(n => n >= minTarget && n <= maxTarget);
+
+                if (targetCandidates.length > 0) {
+                    const target = targetCandidates[Math.floor(rand() * targetCandidates.length)];
+                    const found = solveAutomatically(all, center, target);
+                    if (found.length >= minSolutions) {
+                        best = {
+                            target,
+                            center,
+                            outer,
+                            samples: found.slice(0, 12)
+                        };
+                        break;
+                    }
+                }
+            }
+
+            // Fallback garantit si no s'ha trobat en les iteracions
+            if (!best) {
+                const shuffled = [...pool].sort(() => rand() - 0.5);
+                const center = shuffled[0];
+                const outer = shuffled.slice(1, 7);
+                const target = (game.difficulty === 'facil' && !useDailySeed)
+                    ? (center + outer[0]) * outer[1]
+                    : (center + outer[0]) * (outer[1] + outer[2]);
+                const sample = (game.difficulty === 'facil' && !useDailySeed)
+                    ? `(${center} + ${outer[0]}) × ${outer[1]}`
+                    : `(${center} + ${outer[0]}) × (${outer[1]} + ${outer[2]})`;
+                best = { target, center, outer, samples: [sample] };
+            }
+
+            return best;
+        }
+
+        // Petit motor de cerca per trobar solucions d'exemple i validar dificultat
+        function solveAutomatically(numbers, centerNum, target) {
+            const results = new Set();
+
+            function search(items) {
+                if (results.size >= 15) return;
+                if (items.length === 1) {
+                    if (Math.abs(items[0].val - target) < 1e-6) {
+                        if (game.mode === 'lliure' || items[0].hasCenter) {
+                            results.add(items[0].expr);
+                        }
+                    }
+                    return;
+                }
+
+                for (let i = 0; i < items.length; i++) {
+                    for (let j = 0; j < items.length; j++) {
+                        if (i === j) continue;
+                        const a = items[i];
+                        const b = items[j];
+                        const rem = items.filter((_, idx) => idx !== i && idx !== j);
+                        const hasC = a.hasCenter || b.hasCenter;
+
+                        const ops = [
+                            { val: a.val + b.val, expr: `(${a.expr} + ${b.expr})`, comm: true },
+                            { val: a.val - b.val, expr: `(${a.expr} − ${b.expr})`, comm: false },
+                            { val: a.val * b.val, expr: `(${a.expr} × ${b.expr})`, comm: true }
+                        ];
+                        if (b.val !== 0 && a.val % b.val === 0) {
+                            ops.push({ val: a.val / b.val, expr: `(${a.expr} ÷ ${b.expr})`, comm: false });
+                        }
+
+                        for (const op of ops) {
+                            if (op.comm && i > j) continue;
+                            if (op.val < 0) continue;
+                            search([...rem, { val: op.val, expr: op.expr, hasCenter: hasC }]);
+                        }
+                    }
+                }
+            }
+
+            const initial = numbers.map((n, idx) => ({
+                val: n,
+                expr: `${n}`,
+                hasCenter: n === centerNum && idx === 0
+            }));
+
+            search(initial);
+            return Array.from(results).map(e => e.startsWith('(') && e.endsWith(')') ? e.slice(1, -1) : e);
+        }
+
+        function newPuzzle(showMsg = true) {
+            stopTimer();
+            const isDaily = game.mode === 'diari';
+            const p = generateDynamicPuzzle(isDaily);
+            game.target = p.target;
+            game.centerNum = p.center;
+            game.outerNums = p.outer;
+            game.sampleSolutions = p.samples;
+            game.tokens = [];
+            game.cursorIndex = 0;
+            game.foundSolutions = [];
+            game.points = 0;
+
+            const banner = document.getElementById('modeBanner');
+            const diffSel = document.getElementById('difficultySelector');
+            if (isDaily) {
+                banner.classList.remove('hidden');
+                diffSel.classList.add('opacity-40', 'pointer-events-none');
+                document.getElementById('modeBannerTitle').textContent = `📅 Repte del Dia (${new Date().toLocaleDateString('ca-ES')})`;
+                document.getElementById('timerDisplay').textContent = "DIARI";
+            } else if (game.mode === 'contrarellotge') {
+                banner.classList.remove('hidden');
+                diffSel.classList.remove('opacity-40', 'pointer-events-none');
+                document.getElementById('modeBannerTitle').textContent = "⏱️ Contrarellotge";
+                startTimer();
+            } else {
+                banner.classList.add('hidden');
+                diffSel.classList.remove('opacity-40', 'pointer-events-none');
+            }
+
+            renderAll();
+            if (showMsg) showToast(isDaily ? "Repte del Dia carregat!" : "Nou repte generat!");
+        }
+
+        function startTimer() {
+            stopTimer();
+            game.timerSeconds = 120;
+            updateTimerUI();
+            game.timerInterval = setInterval(() => {
+                game.timerSeconds--;
+                updateTimerUI();
+                if (game.timerSeconds <= 0) {
+                    stopTimer();
+                    playSound('error');
+                    showToast(`Temps esgotat! Has trobat ${game.foundSolutions.length} solucions (${game.points} pts)`);
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (game.timerInterval) {
+                clearInterval(game.timerInterval);
+                game.timerInterval = null;
+            }
+        }
+
+        function updateTimerUI() {
+            const mins = String(Math.floor(game.timerSeconds / 60)).padStart(2, '0');
+            const secs = String(game.timerSeconds % 60).padStart(2, '0');
+            const el = document.getElementById('timerDisplay');
+            el.textContent = `${mins}:${secs}`;
+            el.className = game.timerSeconds <= 10
+                ? "text-base font-black text-rose-400 animate-pulse"
+                : "text-base font-black text-amber-400";
+        }
+
+        function openModesModal() {
+            const m = document.getElementById('modesModalBackdrop');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeModesModal() {
+            const m = document.getElementById('modesModalBackdrop');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function selectGameMode(newMode) {
+            game.mode = newMode;
+            const labels = {
+                classic: 'Clàssic',
+                lliure: 'Lliure',
+                diari: 'Repte Diari',
+                contrarellotge: '120 segons'
+            };
+            document.getElementById('modeLabel').textContent = labels[newMode] || 'Clàssic';
+            closeModesModal();
+            newPuzzle(true);
+        }
+
+        function toggleMode() {
+            game.mode = game.mode === 'classic' ? 'lliure' : 'classic';
+            const label = document.getElementById('modeLabel');
+            label.textContent = game.mode === 'classic' ? 'Mode Clàssic' : 'Mode Lliure';
+            showToast(game.mode === 'classic'
+                ? "Mode Clàssic: el número vermell central és obligatori"
+                : "Mode Lliure: no cal fer servir el número central");
+            renderAll();
+        }
+
+        function renderHoneycomb() {
+            const container = document.getElementById('honeycomb');
+            container.innerHTML = '';
+
+            // Quines fitxes s'estan fent servir a l'expressió actual
+            const usedIds = new Set(game.tokens.filter(t => t.type === 'num').map(t => t.hexId));
+
+            // 6 fitxes exteriors blaves
+            game.outerNums.forEach((num, idx) => {
+                const hexId = `outer-${idx}`;
+                const isUsed = usedIds.has(hexId);
+                const wrapper = document.createElement('div');
+                wrapper.className = `hex-wrapper hex-blue hex-pos-${idx} ${isUsed ? 'used-tile' : ''}`;
+                wrapper.innerHTML = `<div class="hex-shape">${num}</div>`;
+                if (!isUsed) {
+                    wrapper.onclick = () => addNumberToken(num, hexId);
+                }
+                container.appendChild(wrapper);
+            });
+
+            // 1 fitxa central vermella
+            const centerId = 'center-0';
+            const centerUsed = usedIds.has(centerId);
+            const centerWrapper = document.createElement('div');
+            centerWrapper.className = `hex-wrapper hex-red hex-pos-center ${centerUsed ? 'used-tile' : ''}`;
+            centerWrapper.innerHTML = `
+                <div class="hex-red-outer">
+                    <div class="hex-red-mid">
+                        <div class="hex-red-core">${game.centerNum}</div>
+                    </div>
+                </div>
+            `;
+            if (!centerUsed) {
+                centerWrapper.onclick = () => addNumberToken(game.centerNum, centerId);
+            }
+            container.appendChild(centerWrapper);
+        }
+
+        function shuffleOuterHexagons() {
+            playSound('tap');
+            game.outerNums.sort(() => Math.random() - 0.5);
+            renderHoneycomb();
+        }
+
+        function addNumberToken(value, hexId) {
+            // Evitar posar dos números seguits sense operador
+            const prev = game.tokens[game.cursorIndex - 1];
+            if (prev && (prev.type === 'num' || prev.value === ')')) {
+                shakeExpression();
+                return;
+            }
+            playSound('tap');
+            game.tokens.splice(game.cursorIndex, 0, { type: 'num', value, hexId });
+            game.cursorIndex++;
+            renderExpression();
+            renderHoneycomb();
+        }
+
+        function addToken(type, value) {
+            if (type === 'op' && !game.allowedOps[value]) {
+                showToast("Aquest operador està desactivat al filtre d'aula");
+                return;
+            }
+            playSound('tap');
+            game.tokens.splice(game.cursorIndex, 0, { type, value });
+            game.cursorIndex++;
+            renderExpression();
+        }
+
+        function deleteToken() {
+            if (game.cursorIndex === 0) return;
+            playSound('tap');
+            game.tokens.splice(game.cursorIndex - 1, 1);
+            game.cursorIndex--;
+            renderExpression();
+            renderHoneycomb();
+        }
+
+        function moveCursor(dir) {
+            const next = game.cursorIndex + dir;
+            if (next >= 0 && next <= game.tokens.length) {
+                game.cursorIndex = next;
+                renderExpression();
+            }
+        }
+
+        function formatDisplaySymbol(val) {
+            if (val === '*') return '×';
+            if (val === '/') return '÷';
+            if (val === '-') return '−';
+            return val;
+        }
+
+        function renderExpression() {
+            const content = document.getElementById('expressionContent');
+            const preview = document.getElementById('livePreview');
+            content.innerHTML = '';
+
+            for (let i = 0; i <= game.tokens.length; i++) {
+                if (i === game.cursorIndex) {
+                    const cursor = document.createElement('span');
+                    cursor.className = 'blinking-cursor';
+                    content.appendChild(cursor);
+                }
+                if (i < game.tokens.length) {
+                    const tok = game.tokens[i];
+                    const span = document.createElement('span');
+                    if (tok.type === 'num') {
+                        span.className = tok.hexId === 'center-0' ? 'text-[#e63946]' : 'text-slate-800';
+                    } else {
+                        span.className = 'text-[#219ebc] mx-0.5';
+                    }
+                    span.textContent = formatDisplaySymbol(tok.value);
+                    content.appendChild(span);
+                }
+            }
+
+            if (game.tokens.length === 0) {
+                preview.textContent = '';
+            } else {
+                const evalRes = evaluateTokens(game.tokens);
+                if (evalRes.valid && Number.isFinite(evalRes.value)) {
+                    const formatted = Number.isInteger(evalRes.value)
+                        ? evalRes.value
+                        : Number(evalRes.value.toFixed(2));
+                    preview.textContent = `= ${formatted}`;
+                } else {
+                    preview.textContent = '';
+                }
+            }
+        }
+
+        function evaluateTokens(tokens) {
+            if (!tokens || tokens.length === 0) return { valid: false, value: null };
+            const raw = tokens.map(t => t.value).join(' ');
+            if (!/^[0-9+\-*/().\s]+$/.test(raw)) return { valid: false, value: null };
+            try {
+                const val = Function('"use strict"; return (' + raw + ')')();
+                if (typeof val === 'number' && Number.isFinite(val)) {
+                    return { valid: true, value: val };
+                }
+                return { valid: false, value: null };
+            } catch (e) {
+                return { valid: false, value: null };
+            }
+        }
+
+        // Genera una signatura canònica per detectar solucions commutatives equivalents (ex: 8+5 i 5+8)
+        function getCanonicalSignature(tokens) {
+            const clean = tokens.filter(t => t.value !== '(' && t.value !== ')');
+            // Si només hi ha un tipus d'operador commutatiu (+ o *), ordenem els números
+            const ops = clean.filter(t => t.type === 'op').map(t => t.value);
+            const nums = clean.filter(t => t.type === 'num').map(t => Number(t.value));
+            if (ops.length > 0 && ops.every(o => o === '+')) {
+                return 'SUM:' + nums.sort((a, b) => a - b).join('+');
+            }
+            if (ops.length > 0 && ops.every(o => o === '*')) {
+                return 'MUL:' + nums.sort((a, b) => a - b).join('*');
+            }
+            return tokens.map(t => t.value).join('');
+        }
+
+        function submitExpression() {
+            if (game.mode === 'contrarellotge' && game.timerSeconds <= 0) {
+                showToast("El temps s'ha acabat! Prem el botó de nou repte per tornar-hi.");
+                return;
+            }
+
+            if (game.tokens.length === 0) {
+                shakeExpression();
+                return;
+            }
+
+            const numTokens = game.tokens.filter(t => t.type === 'num');
+            if (numTokens.length < 2) {
+                playSound('error');
+                shakeExpression();
+                showToast("Fes servir almenys 2 números");
+                return;
+            }
+
+            const requiresCenter = (game.mode === 'classic' || game.mode === 'diari');
+            if (requiresCenter && !numTokens.some(t => t.hexId === 'center-0')) {
+                playSound('error');
+                shakeExpression();
+                showToast("Has d'incloure el número vermell central!");
+                return;
+            }
+
+            const res = evaluateTokens(game.tokens);
+            if (!res.valid) {
+                playSound('error');
+                shakeExpression();
+                showToast("Expressió matemàtica no vàlida");
+                return;
+            }
+
+            if (Math.abs(res.value - game.target) > 1e-6) {
+                playSound('error');
+                shakeExpression();
+                const shown = Number.isInteger(res.value) ? res.value : res.value.toFixed(2);
+                showToast(`Dona ${shown}, però l'objectiu és ${game.target}`);
+                return;
+            }
+
+            const displayExpr = game.tokens.map(t => formatDisplaySymbol(t.value)).join(' ');
+            const canonical = getCanonicalSignature(game.tokens);
+
+            if (game.foundSolutions.some(s => s.canonical === canonical)) {
+                playSound('error');
+                shakeExpression();
+                showToast("Ja has trobat aquesta solució (o una d'equivalent)!");
+                return;
+            }
+
+            // Solució correcta!
+            playSound('success');
+            const isTuti = numTokens.length === 7;
+            const pts = numTokens.length * 2 + (isTuti ? 15 : 0);
+            game.foundSolutions.unshift({ expr: displayExpr, canonical, points: pts, isTuti });
+            game.points += pts;
+
+            // Actualitzar estadístiques globals
+            game.stats.totalSolutions++;
+            if (game.points > game.stats.bestPoints) game.stats.bestPoints = game.points;
+            if (isTuti) game.stats.tutiCount++;
+            saveStats();
+
+            game.tokens = [];
+            game.cursorIndex = 0;
+
+            if (isTuti) {
+                showToast(`🌟 SUPER-SOLUCIÓ (7 fitxes)! +${pts} punts 🎉`);
+                if (typeof confetti === 'function') {
+                    confetti({ particleCount: 90, spread: 80, origin: { y: 0.55 } });
+                }
+            } else {
+                showToast(`Molt bé! +${pts} punts 🎉`);
+                if (typeof confetti === 'function' && game.foundSolutions.length % 5 === 0) {
+                    confetti({ particleCount: 55, spread: 60, origin: { y: 0.6 } });
+                }
+            }
+
+            renderAll();
+        }
+
+        function updateScoreboardAndRank() {
+            document.getElementById('targetDisplay').textContent = game.target;
+            document.getElementById('foundCount').textContent = game.foundSolutions.length;
+            document.getElementById('pointsDisplay').textContent = game.points;
+            document.getElementById('shareBtnText').textContent = `Comparteix [${game.foundSolutions.length}/20+]`;
+
+            const pct = Math.min(100, (game.foundSolutions.length / 20) * 100);
+            document.getElementById('progressBarFill').style.width = `${pct}%`;
+            document.getElementById('progressKnob').style.left = `${pct}%`;
+
+            let rank = "Principiant";
+            if (game.foundSolutions.length >= 20) rank = "Geni";
+            else if (game.foundSolutions.length >= 10) rank = "Mestre/a";
+            else if (game.foundSolutions.length >= 4) rank = "Aprenent";
+            document.getElementById('rankLabel').textContent = rank;
+        }
+
+        function renderAll() {
+            updateScoreboardAndRank();
+            renderExpression();
+            renderHoneycomb();
+        }
+
+        function shakeExpression() {
+            const box = document.getElementById('expressionBox');
+            box.classList.remove('shake-anim');
+            void box.offsetWidth;
+            box.classList.add('shake-anim');
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 2200);
+        }
+
+        function openSolutionsModal() {
+            document.getElementById('modalTitle').textContent = `Solucions trobades (${game.foundSolutions.length})`;
+            const body = document.getElementById('modalBody');
+            document.getElementById('hintBtn').classList.remove('hidden');
+
+            if (game.foundSolutions.length === 0) {
+                body.innerHTML = `<p class="text-slate-500 text-center py-4">Encara no has trobat cap solució. Fes servir els números del rusc per arribar a <strong>${game.target}</strong>!</p>`;
+            } else {
+                body.innerHTML = game.foundSolutions.map(s => `
+                    <div class="flex justify-between items-center ${s.isTuti ? 'bg-amber-50 border-amber-200' : 'bg-slate-50 border-slate-100'} px-3.5 py-2 rounded-xl border">
+                        <span class="font-extrabold text-slate-800">${s.isTuti ? '🌟 ' : ''}${s.expr} = ${game.target}</span>
+                        <span class="text-xs font-black ${s.isTuti ? 'text-amber-600' : 'text-emerald-600'}">+${s.points} pts</span>
+                    </div>
+                `).join('');
+            }
+            const modal = document.getElementById('modalBackdrop');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function revealHint() {
+            const body = document.getElementById('modalBody');
+            const sample = game.sampleSolutions[0] || "Prova de multiplicar dos números i sumar-ne un tercer";
+            const hintBox = document.createElement('div');
+            hintBox.className = "mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-bold text-xs";
+            hintBox.innerHTML = `💡 Exemple de solució:<br><span class="text-sm font-black">${sample} = ${game.target}</span>`;
+            body.appendChild(hintBox);
+            document.getElementById('hintBtn').classList.add('hidden');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('modalBackdrop');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openCustomPuzzleModal() {
+            document.getElementById('customTargetInput').value = game.target;
+            document.getElementById('customCenterInput').value = game.centerNum;
+            game.outerNums.forEach((n, i) => {
+                const inp = document.getElementById(`customOuter${i}`);
+                if (inp) inp.value = n;
+            });
+            const modal = document.getElementById('customModalBackdrop');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCustomModal() {
+            const modal = document.getElementById('customModalBackdrop');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function applyCustomPuzzle() {
+            const targetVal = parseInt(document.getElementById('customTargetInput').value, 10);
+            const centerVal = parseInt(document.getElementById('customCenterInput').value, 10);
+            const outerVals = [];
+            for (let i = 0; i < 6; i++) {
+                outerVals.push(parseInt(document.getElementById(`customOuter${i}`).value, 10));
+            }
+
+            if (isNaN(targetVal) || targetVal <= 0 || isNaN(centerVal) || centerVal <= 0 || outerVals.some(n => isNaN(n) || n <= 0)) {
+                showToast("Introdueix números positius vàlids a totes les caselles");
+                return;
+            }
+
+            stopTimer();
+            game.target = targetVal;
+            game.centerNum = centerVal;
+            game.outerNums = outerVals;
+            game.tokens = [];
+            game.cursorIndex = 0;
+            game.foundSolutions = [];
+            game.points = 0;
+
+            // Calculem automàticament exemples de solució per si l'usuari demana pistes
+            const autoSamples = solveAutomatically([centerVal, ...outerVals], centerVal, targetVal);
+            game.sampleSolutions = autoSamples.length > 0 ? autoSamples : ["No s'ha trobat cap solució exacta automàtica per a aquesta combinació"];
+
+            closeCustomModal();
+            renderAll();
+            showToast(`Repte personalitzat carregat! (${autoSamples.length > 0 ? 'Té solució' : 'Sense solució exacta trobada'})`);
+        }
+
+        function copyCustomLink() {
+            const targetVal = document.getElementById('customTargetInput').value;
+            const centerVal = document.getElementById('customCenterInput').value;
+            const outerVals = [];
+            for (let i = 0; i < 6; i++) {
+                outerVals.push(document.getElementById(`customOuter${i}`).value);
+            }
+            const url = new URL(window.location.href);
+            url.searchParams.set('t', targetVal);
+            url.searchParams.set('c', centerVal);
+            url.searchParams.set('o', outerVals.join(','));
+
+            const el = document.createElement('textarea');
+            el.value = url.toString();
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            showToast("Enllaç del repte copiat al porta-retalls!");
+        }
+
+        function openStatsModal() {
+            document.getElementById('statTotalSol').textContent = game.stats.totalSolutions;
+            document.getElementById('statBestPts').textContent = game.stats.bestPoints;
+            document.getElementById('statTutiCount').textContent = game.stats.tutiCount;
+            const m = document.getElementById('statsModalBackdrop');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeStatsModal() {
+            const m = document.getElementById('statsModalBackdrop');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function toggleOperator(op) {
+            const activeCount = Object.values(game.allowedOps).filter(Boolean).length;
+            if (game.allowedOps[op] && activeCount <= 1) {
+                showToast("Ha de quedar com a mínim un operador actiu");
+                return;
+            }
+            game.allowedOps[op] = !game.allowedOps[op];
+            const btn = document.getElementById(`toggleOp-${op}`);
+            const key = document.getElementById(`key-op-${op}`);
+
+            if (game.allowedOps[op]) {
+                btn.className = "py-2 rounded-xl font-black text-lg border-2 border-[#219ebc] bg-[#f0f9ff] text-[#0284c7]";
+                key.classList.remove('op-disabled');
+            } else {
+                btn.className = "py-2 rounded-xl font-black text-lg border-2 border-slate-200 bg-slate-100 text-slate-400";
+                key.classList.add('op-disabled');
+            }
+        }
+
+        function loadFromUrlParams() {
+            const params = new URLSearchParams(window.location.search);
+            const t = parseInt(params.get('t'), 10);
+            const c = parseInt(params.get('c'), 10);
+            const oRaw = params.get('o');
+            if (!isNaN(t) && !isNaN(c) && oRaw) {
+                const oArr = oRaw.split(',').map(n => parseInt(n, 10));
+                if (oArr.length === 6 && oArr.every(n => !isNaN(n) && n > 0)) {
+                    game.target = t;
+                    game.centerNum = c;
+                    game.outerNums = oArr;
+                    game.sampleSolutions = solveAutomatically([c, ...oArr], c, t);
+                    renderAll();
+                    showToast("Repte compartit carregat!");
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        document.getElementById('helpBtn').onclick = () => {
+            document.getElementById('modalTitle').textContent = "Com es juga a MATELOGIC?";
+            document.getElementById('hintBtn').classList.add('hidden');
+            document.getElementById('modalBody').innerHTML = `
+                <p><strong>Objectiu:</strong> Aconsegueix exactament el número objectiu combinant les fitxes del rusc amb les operacions <strong>+</strong>, <strong>−</strong>, <strong>×</strong>, <strong>÷</strong> i parèntesis.</p>
+                <ul class="list-disc pl-5 space-y-1 mt-2">
+                    <li>Cada fitxa del rusc només es pot fer servir <strong>una vegada</strong> per solució.</li>
+                    <li>En el <strong>Mode Clàssic</strong>, és obligatori utilitzar la fitxa <strong>vermella central</strong>.</li>
+                    <li>Troba tantes combinacions diferents com puguis per pujar de nivell!</li>
+                </ul>
+            `;
+            const modal = document.getElementById('modalBackdrop');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        function shareProgress() {
+            const text = `MATELOGIC (${game.difficulty.toUpperCase()}) — Objectiu: ${game.target} | Solucions trobades: ${game.foundSolutions.length} (${game.points} punts)`;
+            const el = document.createElement('textarea');
+            el.value = text;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            showToast("Resultat copiat al porta-retalls!");
+        }
+
+        // Suport de teclat físic
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Backspace') {
+                deleteToken();
+            } else if (e.key === 'Enter') {
+                submitExpression();
+            } else if (e.key === 'ArrowLeft') {
+                moveCursor(-1);
+            } else if (e.key === 'ArrowRight') {
+                moveCursor(1);
+            } else if (['+', '-', '*', '/', '(', ')'].includes(e.key)) {
+                addToken('op', e.key);
+            } else if (/^[0-9]$/.test(e.key)) {
+                const usedIds = new Set(game.tokens.filter(t => t.type === 'num').map(t => t.hexId));
+                const num = parseInt(e.key, 10);
+                if (game.centerNum === num && !usedIds.has('center-0')) {
+                    addNumberToken(num, 'center-0');
+                } else {
+                    const idx = game.outerNums.findIndex((n, i) => n === num && !usedIds.has(`outer-${i}`));
+                    if (idx !== -1) addNumberToken(num, `outer-${idx}`);
+                }
+            }
+        });
+
+        // Inicialització en carregar la finestra
+        window.onload = function () {
+            loadStats();
+            if (!loadFromUrlParams()) {
+                newPuzzle(false);
+            }
+        };
+    </script>
+</body>
+</html>
