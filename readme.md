@@ -24,6 +24,8 @@ Col·lecció d'eines web interactives i gamificades per al treball del càlcul m
 
 * **🚴 [El Tour de Mates](https://cromer23cat.github.io/matematiques/tour_de_mates/index.html)** — Directori d'accés ràpid a píndoles de càlcul mental i recursos del projecte El Tour de Mates.
 
+* **🧩 [Mateològic](https://cromer23cat.github.io/matematiques/mateologic/index.html)** — Reptes de lògica matemàtica, deducció i resolució d'operacions per estimular el raonament.
+
 ## 🔗 Altres àrees educatives
 
 * **🌍 [Medi (Cicle Superior)](https://cromer23cat.github.io/mediCS/)** — Història, éssers vius, institucions i paisatges.
