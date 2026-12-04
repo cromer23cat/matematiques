@@ -26,6 +26,10 @@ Col·lecció d'eines web interactives i gamificades per al treball del càlcul m
 
 * **🧩 [Mateològic](https://cromer23cat.github.io/matematiques/mateologic/index.html)** — Reptes de lògica matemàtica, deducció i resolució d'operacions per estimular el raonament.
 
+## ✨ Aplicacions recomanades d'altres autors
+
+* **🔢 [Operacions Combinades](https://elcordones.github.io/operacions-combinades/)** *(Autor: David Cordones)* — Resolució guiada pas a pas en cascada, detecció d'errors i col·locació de parèntesis per a Cicle Superior (5è i 6è).
+
 ## 🔗 Altres àrees educatives
 
 * **🌍 [Medi (Cicle Superior)](https://cromer23cat.github.io/mediCS/)** — Història, éssers vius, institucions i paisatges.
