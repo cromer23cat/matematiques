@@ -30,11 +30,17 @@ Col·lecció d'eines web interactives i gamificades per al treball del càlcul m
 
 * **🔢 [Operacions Combinades](https://elcordones.github.io/operacions-combinades/)** *(Autor: David Cordones)* — Resolució guiada pas a pas en cascada, detecció d'errors i col·locació de parèntesis per a Cicle Superior (5è i 6è).
 
-## 🔗 Altres àrees educatives
+## 🔗 Altres espais educatius
 
-* **🌍 [Medi (Cicle Superior)](https://cromer23cat.github.io/mediCS/)** — Història, éssers vius, institucions i paisatges.
+* **🧭 [Eines Educatives](https://cromer23cat.github.io/eineseducatives/)** — Guia per anar a totes.
 
-* **📚 [Llengua Castellana](https://cromer23cat.github.io/castellano/)** — Ortografia, gramàtica i activitats per temes.
+* **📚 [Llengua Castellana](https://cromer23cat.github.io/castellano/)** — Apps i jocs de llengua castellana.
+
+* **🌍 [Medi (Cicle Superior)](https://cromer23cat.github.io/mediCS/)** — Apps i jocs de Coneixement del Medi Natural i Social de Cicle Superior.
+
+* **✨ [Eines Interessants](https://cromer23cat.github.io/einesinteressants/)** — Eines interessants per l'aula.
+
+* **🍎 [Eines per a Docents](https://cromer23cat.github.io/einesdocents/)** — Plataformes i recursos oberts per a docents.
 
 ## 🛠️ Tecnologies utilitzades
 
