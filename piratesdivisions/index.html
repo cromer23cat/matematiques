@@ -175,15 +175,21 @@
                             <span id="difficulty-badge" class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full"></span>
                         </div>
                         <h2 id="problem-title" class="font-pirate text-2xl sm:text-3xl font-bold text-amber-950 mt-1">Naufragi d'un vaixell</h2>
-                    </div>
                 </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="regenerateCurrentProblem()" class="bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow flex items-center gap-2 transition cursor-pointer" title="Generar un nou intent amb altres nombres">
+                    <span>🎲</span>
+                    <span>Nous nombres</span>
+                </button>
                 <button onclick="toggleHint()" class="bg-sky-700 hover:bg-sky-800 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow flex items-center gap-2 transition cursor-pointer">
                     <span>💡</span>
                     <span>Ajuda Visual</span>
                 </button>
             </div>
+        </div>
 
-            <!-- Enunciat de la història amb il·lustració -->
+        <!-- Enunciat de la història amb il·lustració -->
             <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center bg-white/60 p-5 rounded-2xl border border-amber-900/10">
                 <div id="problem-illustration" class="md:col-span-5 w-full rounded-xl overflow-hidden shadow-md border border-amber-900/20 bg-slate-900">
                     <!-- Il·lustració SVG dinàmica per a cada capítol -->
@@ -274,17 +280,23 @@
             <div class="w-full max-w-xl bg-white/70 rounded-2xl p-5 border border-amber-900/20 text-left space-y-3">
                 <h3 class="font-bold text-amber-950 border-b border-amber-900/20 pb-2">📜 Diari de Bord (Resum):</h3>
                 <ul id="summary-list" class="space-y-2 text-sm sm:text-base text-amber-900">
-                    <!-- Resum generat per JS -->
-                </ul>
-            </div>
+                <!-- Resum generat per JS -->
+            </ul>
+        </div>
 
-            <button onclick="restartGame()" class="mt-2 bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-700 hover:to-blue-800 text-white font-bold text-lg px-8 py-4 rounded-2xl shadow-lg transform transition hover:scale-105 cursor-pointer flex items-center gap-2">
+        <div class="flex flex-wrap justify-center gap-4 mt-2">
+            <button onclick="replayNewNumbers()" class="bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-bold text-lg px-8 py-4 rounded-2xl shadow-lg transform transition hover:scale-105 cursor-pointer flex items-center gap-2">
+                <span>🎲</span>
+                <span>Nou intent (altres nombres)</span>
+            </button>
+            <button onclick="restartGame()" class="bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-700 hover:to-blue-800 text-white font-bold text-lg px-8 py-4 rounded-2xl shadow-lg transform transition hover:scale-105 cursor-pointer flex items-center gap-2">
                 <span>🔄</span>
                 <span>Tornar a l'inici</span>
             </button>
-        </section>
+        </div>
+    </section>
 
-    </main>
+</main>
 
     <!-- Peu de pàgina -->
     <footer class="w-full max-w-4xl text-center text-sky-300/70 text-xs mt-6">
@@ -551,15 +563,15 @@
                     title: "Pirates a l'illa deserta",
                     story: `
                         <p>L'illa no està tan deserta com es pensaven, ja que hi ha un grup de pirates buscant un tresor.</p>
-                        <p>Un petit grup de pirates segueixen el mapa, fan forats a terra i troben un bagul amb <strong>120 doblons d'or</strong>. Tornen al campament i <strong>REPARTEIXEN</strong> entre tots els doblons.</p>
+                        <p>Un petit grup de pirates segueixen el mapa, fan forats a terra i troben un bagul amb <strong>336 doblons d'or</strong>. Tornen al campament i <strong>REPARTEIXEN</strong> entre tots els doblons.</p>
                         <p class="bg-amber-100/80 p-3 rounded-xl border-l-4 border-amber-600 font-medium">
-                            Si cada pirata rep <strong>12 doblons</strong>...
+                            Si cada pirata rep <strong>14 doblons</strong>...
                         </p>
                     `,
-                    hint: "Si tenim 120 doblons en total i fem grups de 12 doblons per a cada pirata, quants grups podem fer? (120 ÷ 12).",
+                    hint: "Si tenim 336 doblons en total i fem grups de 14 doblons per a cada pirata, quants grups podem fer? (336 ÷ 14).",
                     visualAid: () => {
                         return `<div class="text-center text-sm font-medium text-sky-900">
-                                    🪙 <strong>120 doblons d'or</strong> ÷ 💰 <strong>12 doblons/pirata</strong> = Nombre de pirates
+                                    🪙 <strong>336 doblons d'or</strong> ÷ 💰 <strong>14 doblons/pirata</strong> = Nombre de pirates
                                 </div>`;
                     },
                     questions: [
@@ -567,12 +579,12 @@
                             id: "q4",
                             label: "Quants pirates hi ha en total?",
                             unit: "pirates",
-                            answer: 10,
+                            answer: 24,
                             tolerance: 0
                         }
                     ],
-                    successExplanation: "Correcte! 120 doblons dividits entre 12 doblons per pirata ens indica que hi ha <strong>10 pirates</strong> en total.",
-                    summaryText: "<strong>Capítol 4:</strong> Vam descobrir que hi havia <strong>10 pirates</strong> (120 ÷ 12)."
+                    successExplanation: "Correcte! 336 doblons dividits entre 14 doblons per pirata ens indica que hi ha <strong>24 pirates</strong> en total.",
+                    summaryText: "<strong>Capítol 4:</strong> Vam descobrir que hi havia <strong>24 pirates</strong> (336 ÷ 14)."
                 },
                 {
                     id: 5,
@@ -581,16 +593,16 @@
                     title: "Els nàufrags i els pirates",
                     story: `
                         <p>Quan els pirates van a agafar les seves barques per tornar al seu vaixell amb el tresor, s'adonen que les barques s'han soltat! Recorrent l'illa, es troben amb els nàufrags que han fabricat bots suficients per anar tots junts al vaixell pirata.</p>
-                        <p>Els nàufrags arriben a un acord amb els pirates: els deixaran pujar als bots a canvi de <strong>repartir entre tots un tresor de 126 doblons d'or</strong>.</p>
+                        <p>Els nàufrags arriben a l'acord amb els pirates: els deixaran pujar als bots a canvi de <strong>repartir entre tots un tresor de 352 doblons d'or</strong>.</p>
                         <p class="bg-amber-100/80 p-3 rounded-xl border-l-4 border-amber-600 font-medium">
-                            Si hi ha <strong>126 doblons</strong>, i són <strong>10 pirates i 8 nàufrags</strong>...
+                            Si hi ha <strong>352 doblons</strong>, i són <strong>24 pirates i 8 nàufrags</strong>...
                         </p>
                     `,
-                    hint: "Primer suma totes les persones que pugen als bots: 10 pirates + 8 nàufrags = 18 persones. Després divideix els 126 doblons entre 18 (126 ÷ 18).",
+                    hint: "Primer suma totes les persones que pugen als bots: 24 pirates + 8 nàufrags = 32 persones. Després divideix els 352 doblons entre 32 (352 ÷ 32).",
                     visualAid: () => {
                         return `<div class="text-center text-sm font-medium text-sky-900 space-y-1">
-                                    <div>🏴‍☠️ 10 pirates + 🧑 8 nàufrags = <strong>18 persones en total</strong></div>
-                                    <div>🪙 126 doblons ÷ 18 persones = <strong>7 doblons exactes!</strong></div>
+                                    <div>🏴‍☠️ 24 pirates + 🧑 8 nàufrags = <strong>32 persones en total</strong></div>
+                                    <div>🪙 352 doblons ÷ 32 persones = <strong>11 doblons exactes!</strong></div>
                                 </div>`;
                     },
                     questions: [
@@ -598,12 +610,12 @@
                             id: "q5",
                             label: "Quants doblons li corresponen a cadascun?",
                             unit: "doblons per persona",
-                            answer: 7,
+                            answer: 11,
                             tolerance: 0
                         }
                     ],
-                    successExplanation: "Impressionant! Entre 10 pirates i 8 nàufrags són <strong>18 persones</strong>. 126 ÷ 18 = <strong>7 doblons d'or</strong> exactes per a cadascun!",
-                    summaryText: "<strong>Capítol 5:</strong> Tracte fet! Cada un dels 18 supervivents es va endur <strong>7 doblons d'or</strong>."
+                    successExplanation: "Impressionant! Entre 24 pirates i 8 nàufrags són <strong>32 persones</strong>. 352 ÷ 32 = <strong>11 doblons d'or</strong> exactes per a cadascun!",
+                    summaryText: "<strong>Capítol 5:</strong> Tracte fet! Cada un dels 32 supervivents es va endur <strong>11 doblons d'or</strong>."
                 }
             ],
             hard: [
@@ -796,15 +808,331 @@
             ]
         };
 
+        // Còpia profunda dels problemes inicials per mantenir el primer intent original intacte
+        const baseProblemsData = JSON.parse(JSON.stringify(problemsData));
+        // Restaurar les funcions visualAid a baseProblemsData
+        ['normal', 'hard'].forEach(diff => {
+            baseProblemsData[diff].forEach((p, idx) => {
+                p.visualAid = problemsData[diff][idx].visualAid;
+            });
+        });
+
+        // Utilitat per generar un enter aleatori entre min i max (inclosos)
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        // Genera un nou conjunt de problemes amb nombres diferents i coherents segons la dificultat
+        function generateVariantProblems(difficulty) {
+            if (difficulty === 'normal') {
+                // Capítol 1: bots entre 5 i 12, 4 persones per bot
+                const bots = randInt(5, 12);
+                const perBot = 4;
+                const totalPeople = bots * perBot;
+                const mariners = randInt(3, 6);
+                const passatgers = totalPeople - 1 - mariners;
+
+                // Capítol 2: aigua (3..6 per persona) i barretes (2..5 per persona)
+                const waterPerPerson = randInt(3, 6);
+                const barsPerPerson = randInt(2, 5);
+                const totalWater = waterPerPerson * perBot;
+                const totalBars = barsPerPerson * perBot;
+
+                // Capítol 3: 2 bots arriben a l'illa (8 persones), tasques múltiples de 8 (16, 24 o 32)
+                const islandPeople = perBot * 2;
+                const tasksPerPerson = randInt(2, 4);
+                const totalTasks = islandPeople * tasksPerPerson;
+
+                // Capítol 4: pirates (entre 14 i 28) i doblons per pirata (entre 12 i 18)
+                const pirates = randInt(14, 28);
+                const doubloonsPerPirate = randInt(12, 18);
+                const chestDoubloons = pirates * doubloonsPerPirate;
+
+                // Capítol 5: pirates + 8 nàufrags = totalSurvivors; doblons exactes (entre 8 i 15 per persona)
+                const totalSurvivors = pirates + islandPeople;
+                const finalPerPerson = randInt(8, 15);
+                const finalChest = totalSurvivors * finalPerPerson;
+
+                return [
+                    {
+                        id: 1,
+                        tag: "Capítol 1 de 5",
+                        icon: "🚢",
+                        title: "Naufragi d'un vaixell",
+                        story: `
+                            <p>El vaixell on viatgen <strong>un capità</strong>, <strong>${mariners} companys mariners</strong> i <strong>${passatgers} persones més</strong> que van de viatge pateix una forta tempesta i comença a enfonsar-se.</p>
+                            <p>Per sobreviure han d'<strong>ASSIGNAR</strong> el mateix nombre de persones en cadascun dels bots salvavides que hi ha al vaixell.</p>
+                            <p class="bg-amber-100/80 p-3 rounded-xl border-l-4 border-amber-600 font-medium">
+                                Tenint en compte que són <strong>1 + ${mariners} + ${passatgers} = ${totalPeople} persones</strong>, i van <strong>${perBot} persones per bot</strong>...
+                            </p>
+                        `,
+                        hint: `Hem de repartir el total de ${totalPeople} persones en grups de ${perBot} persones per cada bot salvavides (${totalPeople} ÷ ${perBot}).`,
+                        visualAid: () => {
+                            let html = '<div class="flex flex-wrap gap-2 justify-center">';
+                            for (let i = 1; i <= bots; i++) {
+                                html += `<div class="bg-sky-100 border border-sky-400 rounded-lg p-2 text-center shadow-sm">
+                                            <div class="text-xs font-bold text-sky-800 mb-1">Bot ${i}</div>
+                                            <div class="text-base">🧑🧑🧑🧑</div>
+                                         </div>`;
+                            }
+                            html += '</div>';
+                            return html;
+                        },
+                        questions: [
+                            { id: "q1", label: "Quants bots salvavides hi ha al vaixell?", unit: "bots salvavides", answer: bots, tolerance: 0 }
+                        ],
+                        successExplanation: `Exacte! ${totalPeople} persones dividides entre ${perBot} persones per bot fan un total de <strong>${bots} bots salvavides</strong>.`,
+                        summaryText: `<strong>Capítol 1:</strong> Vam repartir ${totalPeople} persones en <strong>${bots} bots salvavides</strong> (${perBot} a cada bot).`
+                    },
+                    {
+                        id: 2,
+                        tag: "Capítol 2 de 5",
+                        icon: "🚣",
+                        title: "Bot salvavides",
+                        story: `
+                            <p>A cada bot salvavides hi ha una caixa amb provisions que conté <strong>${totalWater} botelles d'aigua</strong> i <strong>${totalBars} barretes energètiques</strong>.</p>
+                            <p>Per <strong>RACIONAR</strong> les provisions, reparteixen les botelles d'aigua i les barretes a parts iguals entre les <strong>${perBot} persones</strong> que hi ha a cada bot.</p>
+                        `,
+                        hint: `Divideix les ${totalWater} botelles d'aigua entre les ${perBot} persones (${totalWater} ÷ ${perBot}) i les ${totalBars} barretes entre les ${perBot} persones (${totalBars} ÷ ${perBot}).`,
+                        visualAid: () => {
+                            let html = '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full">';
+                            for (let p = 1; p <= perBot; p++) {
+                                html += `<div class="bg-amber-50 border border-amber-300 rounded-lg p-2 text-center">
+                                            <div class="text-xs font-bold text-amber-900 mb-1">Persona ${p}</div>
+                                            <div class="text-sm">${'💧'.repeat(waterPerPerson)}</div>
+                                            <div class="text-sm mt-1">${'🍫'.repeat(barsPerPerson)}</div>
+                                         </div>`;
+                            }
+                            html += '</div>';
+                            return html;
+                        },
+                        questions: [
+                            { id: "q2_water", label: "Quantes botelles d'aigua li corresponen a cadascun?", unit: "botelles d'aigua", answer: waterPerPerson, tolerance: 0 },
+                            { id: "q2_bars", label: "Quantes barretes energètiques li corresponen a cadascun?", unit: "barretes", answer: barsPerPerson, tolerance: 0 }
+                        ],
+                        successExplanation: `Molt ben calculat! ${totalWater} ÷ ${perBot} = <strong>${waterPerPerson} botelles d'aigua</strong> i ${totalBars} ÷ ${perBot} = <strong>${barsPerPerson} barretes energètiques</strong> per a cada persona.`,
+                        summaryText: `<strong>Capítol 2:</strong> Cada persona va rebre <strong>${waterPerPerson} botelles d'aigua</strong> i <strong>${barsPerPerson} barretes</strong>.`
+                    },
+                    {
+                        id: 3,
+                        tag: "Capítol 3 de 5",
+                        icon: "🏝️",
+                        title: "Nàufrags en illa deserta",
+                        story: `
+                            <p>Dos dels bots salvavides han arribat a la mateixa illa deserta. Com que són <strong>${islandPeople} persones</strong>, decideixen fer un llistat de <strong>${totalTasks} tasques</strong> necessàries per sobreviure (construir cabanyes, buscar aigua, pescar, vigilar el foc, fer eines...) i <strong>DISTRIBUIR-LES</strong> a parts iguals entre tots.</p>
+                            <p class="bg-amber-100/80 p-3 rounded-xl border-l-4 border-amber-600 font-medium">
+                                Hi ha <strong>${totalTasks} tasques</strong> en total i cada feina només la pot fer una sola persona.
+                            </p>
+                        `,
+                        hint: `Reparteix les ${totalTasks} tasques entre les ${islandPeople} persones que hi ha a l'illa (${totalTasks} ÷ ${islandPeople}).`,
+                        visualAid: () => `<div class="text-center text-sm font-medium text-sky-900">📋 <strong>${totalTasks} tasques</strong> repartides entre 🏝️ <strong>${islandPeople} persones</strong> = <strong>${totalTasks} ÷ ${islandPeople}</strong></div>`,
+                        questions: [
+                            { id: "q3", label: "Quantes tasques ha de realitzar cada persona?", unit: "tasques per persona", answer: tasksPerPerson, tolerance: 0 }
+                        ],
+                        successExplanation: `Genial! ${totalTasks} tasques dividides entre ${islandPeople} nàufrags fan <strong>${tasksPerPerson} tasques</strong> per a cada persona.`,
+                        summaryText: `<strong>Capítol 3:</strong> Es van repartir les ${totalTasks} feines tocant a <strong>${tasksPerPerson} tasques per persona</strong>.`
+                    },
+                    {
+                        id: 4,
+                        tag: "Capítol 4 de 5",
+                        icon: "🏴‍☠️",
+                        title: "Pirates a l'illa deserta",
+                        story: `
+                            <p>L'illa no està tan deserta com es pensaven, ja que hi ha un grup de pirates buscant un tresor.</p>
+                            <p>Un petit grup de pirates segueixen el mapa, fan forats a terra i troben un bagul amb <strong>${chestDoubloons} doblons d'or</strong>. Tornen al campament i <strong>REPARTEIXEN</strong> entre tots els doblons.</p>
+                            <p class="bg-amber-100/80 p-3 rounded-xl border-l-4 border-amber-600 font-medium">
+                                Si cada pirata rep <strong>${doubloonsPerPirate} doblons</strong>...
+                            </p>
+                        `,
+                        hint: `Si tenim ${chestDoubloons} doblons en total i fem grups de ${doubloonsPerPirate} doblons per a cada pirata, quants grups podem fer? (${chestDoubloons} ÷ ${doubloonsPerPirate}).`,
+                        visualAid: () => `<div class="text-center text-sm font-medium text-sky-900">🪙 <strong>${chestDoubloons} doblons d'or</strong> ÷ 💰 <strong>${doubloonsPerPirate} doblons/pirata</strong> = Nombre de pirates</div>`,
+                        questions: [
+                            { id: "q4", label: "Quants pirates hi ha en total?", unit: "pirates", answer: pirates, tolerance: 0 }
+                        ],
+                        successExplanation: `Correcte! ${chestDoubloons} doblons dividits entre ${doubloonsPerPirate} doblons per pirata ens indica que hi ha <strong>${pirates} pirates</strong> en total.`,
+                        summaryText: `<strong>Capítol 4:</strong> Vam descobrir que hi havia <strong>${pirates} pirates</strong> (${chestDoubloons} ÷ ${doubloonsPerPirate}).`
+                    },
+                    {
+                        id: 5,
+                        tag: "Capítol 5 de 5",
+                        icon: "🤝",
+                        title: "Els nàufrags i els pirates",
+                        story: `
+                            <p>Quan els pirates van a agafar les seves barques per tornar al seu vaixell amb el tresor, s'adonen que les barques s'han soltat! Recorrent l'illa, es troben amb els nàufrags que han fabricat bots suficients per anar tots junts al vaixell pirata.</p>
+                            <p>Els nàufrags arriben a l'acord amb els pirates: els deixaran pujar als bots a canvi de <strong>repartir entre tots un tresor de ${finalChest} doblons d'or</strong>.</p>
+                            <p class="bg-amber-100/80 p-3 rounded-xl border-l-4 border-amber-600 font-medium">
+                                Si hi ha <strong>${finalChest} doblons</strong>, i són <strong>${pirates} pirates i ${islandPeople} nàufrags</strong>...
+                            </p>
+                        `,
+                        hint: `Primer suma totes les persones que pugen als bots: ${pirates} pirates + ${islandPeople} nàufrags = ${totalSurvivors} persones. Després divideix els ${finalChest} doblons entre ${totalSurvivors} (${finalChest} ÷ ${totalSurvivors}).`,
+                        visualAid: () => `<div class="text-center text-sm font-medium text-sky-900 space-y-1">
+                                            <div>🏴‍☠️ ${pirates} pirates + 🧑 ${islandPeople} nàufrags = <strong>${totalSurvivors} persones en total</strong></div>
+                                            <div>🪙 ${finalChest} doblons ÷ ${totalSurvivors} persones = <strong>${finalPerPerson} doblons exactes!</strong></div>
+                                          </div>`,
+                        questions: [
+                            { id: "q5", label: "Quants doblons li corresponen a cadascun?", unit: "doblons per persona", answer: finalPerPerson, tolerance: 0 }
+                        ],
+                        successExplanation: `Impressionant! Entre ${pirates} pirates i ${islandPeople} nàufrags són <strong>${totalSurvivors} persones</strong>. ${finalChest} ÷ ${totalSurvivors} = <strong>${finalPerPerson} doblons d'or</strong> exactes per a cadascun!`,
+                        summaryText: `<strong>Capítol 5:</strong> Tracte fet! Cada un dels ${totalSurvivors} supervivents es va endur <strong>${finalPerPerson} doblons d'or</strong>.`
+                    }
+                ];
+            } else {
+                // Dificultat 'hard': nombres grans, decimals (.5) i divisió entera amb residu
+                const bots = randInt(140, 280);
+                const perBot = 8;
+                const totalPeople = bots * perBot;
+                const mariners = randInt(180, 320);
+                const passatgers = totalPeople - 1 - mariners;
+
+                // Capítol 2: aigua amb decimal .5 (ex: 12, 20, 28, 36) i barretes exactes
+                const waterWhole = randInt(1, 4);
+                const totalWater = waterWhole * perBot + 4; // sempre acaba en .5 en dividir per 8
+                const waterPerPerson = totalWater / perBot;
+                const barsPerPerson = randInt(2, 5);
+                const totalBars = barsPerPerson * perBot;
+
+                // Capítol 3: 4 bots (32 persones), parelles o trios de treball
+                const islandPeople = perBot * 4; // 32
+                const groupSize = randInt(2, 2); // 2 persones per tasca
+                const tasksPerPerson = randInt(1, 2);
+                const totalTasks = (islandPeople * tasksPerPerson) / groupSize;
+
+                // Capítol 4: pirates (entre 65 i 95) i doblons per pirata (entre 12 i 16)
+                const pirates = randInt(65, 95);
+                const doubloonsPerPirate = randInt(12, 16);
+                const chestDoubloons = pirates * doubloonsPerPirate;
+
+                // Capítol 5: divisió amb residu > 0 entre (pirates + islandPeople)
+                const totalSurvivors = pirates + islandPeople;
+                const finalPerPerson = Math.floor(chestDoubloons / totalSurvivors);
+                const remainder = chestDoubloons % totalSurvivors;
+
+                return [
+                    {
+                        id: 1,
+                        tag: "Capítol 1 de 5",
+                        icon: "🚢",
+                        title: "Naufragi d'un vaixell",
+                        story: `
+                            <p>El vaixell on viatja <strong>un capità</strong>, <strong>${mariners} companys mariners</strong> i <strong>${passatgers.toLocaleString('ca-ES')} persones més</strong>, que van de viatge, sofreixen una forta tempesta i comencen a enfonsar-se.</p>
+                            <p>Per sobreviure han d'<strong>ASSIGNAR</strong> el mateix nombre de persones en cadascun dels bots salvavides que hi ha al vaixell.</p>
+                            <p class="bg-amber-100/80 p-3 rounded-xl border-l-4 border-amber-600 font-medium">
+                                Tenint en compte que són <strong>1 + ${mariners} + ${passatgers.toLocaleString('ca-ES')} = ${totalPeople.toLocaleString('ca-ES')} persones</strong>, i van <strong>${perBot} persones per bot</strong>...
+                            </p>
+                        `,
+                        hint: `Hem de dividir el total de ${totalPeople} persones en grups de ${perBot} persones per cada bot salvavides (${totalPeople} ÷ ${perBot}).`,
+                        visualAid: () => `<div class="text-center text-sm font-medium text-sky-900">🚢 <strong>${totalPeople.toLocaleString('ca-ES')} persones</strong> ÷ 🚣 <strong>${perBot} persones per bot</strong> = Nombre de bots</div>`,
+                        questions: [
+                            { id: "q1", label: "Quants bots salvavides hi ha al vaixell?", unit: "bots salvavides", answer: bots, tolerance: 0 }
+                        ],
+                        successExplanation: `Exacte! ${totalPeople.toLocaleString('ca-ES')} persones dividides entre ${perBot} persones per bot fan un total de <strong>${bots} bots salvavides</strong>.`,
+                        summaryText: `<strong>Capítol 1:</strong> Vam repartir ${totalPeople.toLocaleString('ca-ES')} persones en <strong>${bots} bots salvavides</strong> (${perBot} a cada bot).`
+                    },
+                    {
+                        id: 2,
+                        tag: "Capítol 2 de 5",
+                        icon: "🚣",
+                        title: "Bot salvavides",
+                        story: `
+                            <p>A cada bot salvavides hi ha una caixa amb provisions que conté <strong>${totalWater} botelles d'aigua</strong> i <strong>${totalBars} barretes energètiques</strong>.</p>
+                            <p>Per <strong>RACIONAR</strong> les provisions, reparteixen les botelles d'aigua i les barretes entre les <strong>vuit persones</strong> que hi ha a cada bot.</p>
+                        `,
+                        hint: `Divideix les ${totalWater} botelles d'aigua entre les ${perBot} persones (${totalWater} ÷ ${perBot} = ${waterPerPerson.toString().replace('.', ',')}) i les ${totalBars} barretes entre les ${perBot} persones (${totalBars} ÷ ${perBot}).`,
+                        visualAid: () => `<div class="text-center text-sm font-medium text-sky-900 space-y-1">
+                                            <div>💧 <strong>${totalWater} botelles ÷ ${perBot} persones</strong> = ${waterWhole} botelles senceres i mitja (<strong>${waterPerPerson.toString().replace('.', ',')}</strong>)</div>
+                                            <div>🍫 <strong>${totalBars} barretes ÷ ${perBot} persones</strong> = <strong>${barsPerPerson}</strong> barretes</div>
+                                          </div>`,
+                        questions: [
+                            { id: "q2_water", label: "Quantes botelles d'aigua li corresponen a cadascun? (Pots usar decimals)", unit: "botelles d'aigua", answer: waterPerPerson, tolerance: 0.01 },
+                            { id: "q2_bars", label: "Quantes barretes energètiques li corresponen a cadascun?", unit: "barretes", answer: barsPerPerson, tolerance: 0 }
+                        ],
+                        successExplanation: `Molt ben calculat! ${totalWater} ÷ ${perBot} = <strong>${waterPerPerson.toString().replace('.', ',')} botelles d'aigua</strong> i ${totalBars} ÷ ${perBot} = <strong>${barsPerPerson} barretes energètiques</strong> per a cada persona.`,
+                        summaryText: `<strong>Capítol 2:</strong> Cada persona va rebre <strong>${waterPerPerson.toString().replace('.', ',')} botelles d'aigua</strong> i <strong>${barsPerPerson} barretes</strong>.`
+                    },
+                    {
+                        id: 3,
+                        tag: "Capítol 3 de 5",
+                        icon: "🏝️",
+                        title: "Nàufrags en illa deserta",
+                        story: `
+                            <p>Quatre dels bots salvavides han arribat a la mateixa illa deserta. Com que són <strong>${islandPeople} persones</strong>, decideixen fer un llistat de <strong>${totalTasks} tasques</strong> per sobreviure i <strong>DISTRIBUIR-LES</strong> entre tots.</p>
+                            <p class="bg-amber-100/80 p-3 rounded-xl border-l-4 border-amber-600 font-medium">
+                                Hi ha <strong>${totalTasks} tasques</strong>, i <strong>cada feina només la poden fer dues persones</strong>.
+                            </p>
+                        `,
+                        hint: `Si cada una de les ${totalTasks} tasques necessita 2 persones, en total hi ha ${totalTasks} × 2 = ${totalTasks * 2} llocs de treball per repartir entre ${islandPeople} persones.`,
+                        visualAid: () => `<div class="text-center text-sm font-medium text-sky-900">📋 <strong>${totalTasks} tasques × 2 persones/tasca</strong> = ${totalTasks * 2} llocs de feina ÷ 🏝️ <strong>${islandPeople} persones</strong></div>`,
+                        questions: [
+                            { id: "q3", label: "Quantes tasques ha de realitzar cada persona?", unit: "tasques per persona", answer: tasksPerPerson, tolerance: 0 }
+                        ],
+                        successExplanation: `Genial! Com que hi ha ${totalTasks} tasques i van per parelles (${totalTasks} × 2 = ${totalTasks * 2}), a cada una de les ${islandPeople} persones li toca fer <strong>${tasksPerPerson} ${tasksPerPerson === 1 ? 'tasca' : 'tasques'}</strong>.`,
+                        summaryText: `<strong>Capítol 3:</strong> Es van repartir les ${totalTasks} feines per parelles tocant a <strong>${tasksPerPerson} ${tasksPerPerson === 1 ? 'tasca' : 'tasques'} per persona</strong>.`
+                    },
+                    {
+                        id: 4,
+                        tag: "Capítol 4 de 5",
+                        icon: "🏴‍☠️",
+                        title: "Pirates a l'illa deserta",
+                        story: `
+                            <p>L'illa no està tan deserta com es pensaven, ja que hi ha un grup de pirates buscant un tresor.</p>
+                            <p>Un grup de pirates segueixen el mapa que indica on està el tresor, fan forats a terra i troben un bagul amb <strong>${chestDoubloons} doblons d'or</strong>. Tornen al lloc on estan els altres a l'illa i <strong>REPARTEIXEN</strong> entre tots els doblons.</p>
+                            <p class="bg-amber-100/80 p-3 rounded-xl border-l-4 border-amber-600 font-medium">
+                                Si cada pirata rep <strong>${doubloonsPerPirate} doblons</strong>...
+                            </p>
+                        `,
+                        hint: `Divideix el total de ${chestDoubloons} doblons entre els ${doubloonsPerPirate} doblons que rep cada pirata (${chestDoubloons} ÷ ${doubloonsPerPirate}).`,
+                        visualAid: () => `<div class="text-center text-sm font-medium text-sky-900">🪙 <strong>${chestDoubloons} doblons d'or</strong> ÷ 💰 <strong>${doubloonsPerPirate} doblons/pirata</strong> = Nombre de pirates</div>`,
+                        questions: [
+                            { id: "q4", label: "Quants pirates hi ha en total?", unit: "pirates", answer: pirates, tolerance: 0 }
+                        ],
+                        successExplanation: `Correcte! ${chestDoubloons} doblons dividits entre ${doubloonsPerPirate} doblons per pirata ens indica que hi ha <strong>${pirates} pirates</strong> en total.`,
+                        summaryText: `<strong>Capítol 4:</strong> Vam descobrir que hi havia <strong>${pirates} pirates</strong> (${chestDoubloons} ÷ ${doubloonsPerPirate}).`
+                    },
+                    {
+                        id: 5,
+                        tag: "Capítol 5 de 5",
+                        icon: "🤝",
+                        title: "Els nàufrags i els pirates",
+                        story: `
+                            <p>Quan els pirates van a agafar les seves barques per tornar al seu vaixell amb el tresor, les barques s'han soltat. Recorrent l'illa, es troben amb els nàufrags que han fabricat bots suficients per anar tots junts al vaixell pirata i sortir de l'illa.</p>
+                            <p>Els nàufrags arriben a l'acord amb els pirates per poder usar els bots a canvi de <strong>repartir entre tots el tresor</strong>.</p>
+                            <p class="bg-amber-100/80 p-3 rounded-xl border-l-4 border-amber-600 font-medium">
+                                Hi ha <strong>${chestDoubloons} doblons</strong>, i són <strong>${pirates} pirates i ${islandPeople} nàufrags</strong>.
+                            </p>
+                        `,
+                        hint: `Primer suma el total de persones: ${pirates} pirates + ${islandPeople} nàufrags = ${totalSurvivors} persones. Després fes la divisió entera ${chestDoubloons} ÷ ${totalSurvivors} per saber el quocient (doblons per persona) i el residu (doblons que sobren).`,
+                        visualAid: () => `<div class="text-center text-sm font-medium text-sky-900 space-y-1">
+                                            <div>🏴‍☠️ ${pirates} pirates + 🧑 ${islandPeople} nàufrags = <strong>${totalSurvivors} persones en total</strong></div>
+                                            <div>🪙 ${chestDoubloons} ÷ ${totalSurvivors} = <strong>${finalPerPerson}</strong> (quocient) i en sobren <strong>${remainder}</strong> (residu), perquè ${totalSurvivors} × ${finalPerPerson} = ${totalSurvivors * finalPerPerson}</div>
+                                          </div>`,
+                        questions: [
+                            { id: "q5_each", label: "Quants doblons sencers li corresponen a cadascun?", unit: "doblons per persona", answer: finalPerPerson, tolerance: 0 },
+                            { id: "q5_rem", label: "Quants doblons sobraran?", unit: "doblons sobrants", answer: remainder, tolerance: 0 },
+                            { id: "q5_consensus", type: "text", label: "Què podrien fer per arribar a un consens amb els doblons que sobren?", placeholder: "Escriu la teva proposta (ex: comprar menjar per al viatge, guardar-los per reparar el vaixell...)" }
+                        ],
+                        successExplanation: `Excel·lent! Entre ${pirates} pirates i ${islandPeople} nàufrags són <strong>${totalSurvivors} persones</strong>. ${chestDoubloons} ÷ ${totalSurvivors} dona <strong>${finalPerPerson} doblons</strong> per a cadascun i en sobren <strong>${remainder} doblons</strong>. Bona proposta de consens!`,
+                        summaryText: `<strong>Capítol 5:</strong> De ${chestDoubloons} doblons entre ${totalSurvivors} persones en van tocar <strong>${finalPerPerson} a cadascun</strong> i en van sobrar <strong>${remainder}</strong>.`
+                    }
+                ];
+            }
+        }
+
         let currentDifficulty = 'normal';
         let currentProblemIndex = 0;
         let completedProblems = new Set();
 
-        // Iniciar l'aventura amb la dificultat escollida
-        function startGame(difficulty) {
+        // Iniciar l'aventura amb la dificultat escollida (primer intent amb les dades originals)
+        function startGame(difficulty, useNewNumbers = false) {
             currentDifficulty = difficulty;
             currentProblemIndex = 0;
             completedProblems.clear();
+
+            if (useNewNumbers) {
+                problemsData[difficulty] = generateVariantProblems(difficulty);
+            } else {
+                // Restaura els problemes originals del document
+                problemsData[difficulty] = baseProblemsData[difficulty].map(p => ({ ...p }));
+            }
 
             const badge = document.getElementById('difficulty-badge');
             if (difficulty === 'normal') {
@@ -821,6 +1149,23 @@
             document.getElementById('progress-container').classList.remove('hidden');
 
             renderProblem(currentProblemIndex);
+        }
+
+        // Genera nous nombres només per al capítol actual
+        function regenerateCurrentProblem() {
+            const newSet = generateVariantProblems(currentDifficulty);
+            problemsData[currentDifficulty][currentProblemIndex] = newSet[currentProblemIndex];
+            // Si el capítol 4 canvia, actualitzem també el 5 perquè el nombre de pirates quadri amb la història
+            if (currentProblemIndex === 3) {
+                problemsData[currentDifficulty][4] = newSet[4];
+            }
+            completedProblems.delete(problemsData[currentDifficulty][currentProblemIndex].id);
+            renderProblem(currentProblemIndex);
+        }
+
+        // Torna a començar tota l'aventura amb un conjunt nou de nombres
+        function replayNewNumbers() {
+            startGame(currentDifficulty, true);
         }
 
         // Renderitzar el problema actual
