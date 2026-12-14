@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Vida al Mar - Aventura Matemàtica</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0c4a6e 100%);
+            min-height: 100vh;
+            color: #f8fafc;
+        }
+        .font-pirate {
+            font-family: 'Cinzel', serif;
+        }
+        .parchment {
+            background-color: #fdf6e3;
+            background-image: radial-gradient(#e6d5b8 1px, transparent 0);
+            background-size: 20px 20px;
+            color: #2c1810;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), inset 0 0 40px rgba(210, 180, 140, 0.4);
+            border: 2px solid #d4a373;
+        }
+        .wave-bg {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%230284c7' fill-opacity='0.2' d='M0,192L48,197.3C96,203,192,213,288,229.3C384,245,480,267,576,250.7C672,235,768,181,864,181.3C960,181,1056,235,1152,234.7C1248,235,1344,181,1392,154.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: bottom;
+            background-size: cover;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #38bdf8; 
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="wave-bg flex flex-col items-center justify-between p-4 sm:p-6 md:p-8">
+
+    <!-- Capçalera / Barra de Progrés -->
+    <header class="w-full max-w-4xl flex flex-col sm:flex-row items-center justify-between bg-slate-900/80 backdrop-blur-md p-4 rounded-2xl border border-sky-500/30 shadow-xl mb-6 gap-4">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="restartGame()" title="Tornar a l'inici">
+            <span class="text-3xl animate-float">⛵</span>
+            <div>
+                <h1 class="font-pirate text-xl sm:text-2xl font-bold text-amber-400 tracking-wider">LA VIDA AL MAR</h1>
+                <p class="text-xs text-sky-300">Aventura de Divisions i Repartiments</p>
+            </div>
+        </div>
+
+        <!-- Barra de progrés -->
+        <div id="progress-container" class="hidden flex-1 max-w-md w-full flex flex-col gap-1">
+            <div class="flex justify-between text-xs font-semibold text-sky-200">
+                <span id="step-label">Capítol 1 de 5</span>
+                <span id="score-label">Completats: 0/5</span>
+            </div>
+            <div class="w-full bg-slate-700 h-3 rounded-full overflow-hidden p-0.5">
+                <div id="progress-bar" class="bg-gradient-to-r from-amber-400 to-yellow-500 h-full rounded-full transition-all duration-500" style="width: 20%"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenidor Principal -->
+    <main id="app-container" class="w-full max-w-4xl flex-1 flex flex-col justify-center">
+        
+        <!-- Pantalla d'Inici -->
+        <section id="start-screen" class="parchment rounded-3xl p-6 sm:p-10 text-center flex flex-col items-center gap-6 relative overflow-hidden">
+            <!-- Il·lustració SVG estil Cicle Superior / Aventura Gràfica -->
+            <div class="w-full max-w-md mx-auto rounded-2xl overflow-hidden shadow-lg border-2 border-amber-900/30 bg-slate-900">
+                <svg viewBox="0 0 600 220" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="skyStart" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#0f172a"/>
+                            <stop offset="60%" stop-color="#1e3a8a"/>
+                            <stop offset="100%" stop-color="#d97706"/>
+                        </linearGradient>
+                        <linearGradient id="seaStart" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#0369a1"/>
+                            <stop offset="100%" stop-color="#082f49"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="600" height="220" fill="url(#skyStart)"/>
+                    <circle cx="460" cy="65" r="32" fill="#fef08a" opacity="0.9"/>
+                    <path d="M50,60 Q80,35 120,55 Q150,40 180,65 Q140,80 90,75 Z" fill="#334155" opacity="0.7"/>
+                    <path d="M350,40 Q390,20 430,45 Q400,60 360,55 Z" fill="#475569" opacity="0.6"/>
+                    <g transform="translate(140, 75)">
+                        <path d="M10,65 L130,65 L110,90 L25,90 Z" fill="#451a03"/>
+                        <rect x="65" y="10" width="5" height="55" fill="#78350f"/>
+                        <rect x="35" y="25" width="4" height="40" fill="#78350f"/>
+                        <path d="M70,12 Q105,30 70,58 Z" fill="#f8fafc"/>
+                        <path d="M39,27 Q62,40 39,58 Z" fill="#e2e8f0"/>
+                        <polygon points="65,10 45,15 65,20" fill="#dc2626"/>
+                    </g>
+                    <path d="M400,165 Q480,115 580,165 Z" fill="#ca8a04"/>
+                    <path d="M485,140 Q475,110 490,85" stroke="#78350f" stroke-width="6" fill="none" stroke-linecap="round"/>
+                    <path d="M490,85 Q465,75 455,95 M490,85 Q515,75 525,95 M490,85 Q470,65 460,75 M490,85 Q510,65 520,75" stroke="#15803d" stroke-width="4" fill="none" stroke-linecap="round"/>
+                    <path d="M0,155 Q75,140 150,155 T300,155 T450,155 T600,155 L600,220 L0,220 Z" fill="url(#seaStart)"/>
+                    <path d="M0,175 Q90,160 180,175 T360,175 T540,175 L600,175 L600,220 L0,220 Z" fill="#0284c7" opacity="0.4"/>
+                    <g transform="translate(65, 165) scale(0.7)">
+                        <circle cx="0" cy="0" r="35" fill="#fef3c7" stroke="#b45309" stroke-width="3"/>
+                        <polygon points="0,-30 7,-7 30,0 7,7 0,30 -7,7 -30,0 -7,-7" fill="#b45309"/>
+                        <polygon points="0,-30 5,-5 0,0" fill="#dc2626"/>
+                        <text x="-4" y="-38" fill="#fef3c7" font-size="12" font-weight="bold">N</text>
+                    </g>
+                </svg>
+            </div>
+
+            <h2 class="font-pirate text-3xl sm:text-5xl font-black text-amber-900 uppercase tracking-tight">Els Nàufrags Divideixen</h2>
+            <p class="text-base sm:text-lg text-amber-950/90 max-w-2xl leading-relaxed font-medium">
+                Benvinguts a bord! Una forta tempesta s'acosta i haurem d'utilitzar el nostre enginy matemàtic per sobreviure al naufragi, racionar les provisions a l'illa deserta i negociar un tresor amb els pirates.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full max-w-2xl my-1 text-sm">
+                <div class="bg-amber-900/10 p-4 rounded-2xl border border-amber-900/20">
+                    <span class="text-2xl block mb-1">🚣</span>
+                    <strong class="block text-amber-950">5 Reptes</strong>
+                    <span class="text-amber-900/80">Resol cada etapa de l'aventura</span>
+                </div>
+                <div class="bg-amber-900/10 p-4 rounded-2xl border border-amber-900/20">
+                    <span class="text-2xl block mb-1">💡</span>
+                    <strong class="block text-amber-950">Pistes Visuals</strong>
+                    <span class="text-amber-900/80">Utilitza els esquemes si tens dubtes</span>
+                </div>
+                <div class="bg-amber-900/10 p-4 rounded-2xl border border-amber-900/20">
+                    <span class="text-2xl block mb-1">🪙</span>
+                    <strong class="block text-amber-950">El Tresor</strong>
+                    <span class="text-amber-900/80">Reparteix els doblons d'or</span>
+                </div>
+            </div>
+
+            <!-- Selector de Dificultat -->
+            <div class="w-full max-w-2xl mt-2">
+                <p class="font-bold text-amber-950 mb-3 text-base sm:text-lg">Tria el nivell de dificultat de l'expedició:</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <button onclick="startGame('normal')" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white p-4 rounded-2xl shadow-lg transform transition hover:scale-105 active:scale-95 flex flex-col items-center gap-1 cursor-pointer border-2 border-emerald-400/50">
+                        <div class="flex items-center gap-2 font-bold text-xl">
+                            <span>⛵</span>
+                            <span>Nivell Normal</span>
+                        </div>
+                        <span class="text-xs text-emerald-100">Divisions exactes sense decimals</span>
+                    </button>
+
+                    <button onclick="startGame('hard')" class="bg-gradient-to-r from-amber-600 to-red-600 hover:from-amber-700 hover:to-red-700 text-white p-4 rounded-2xl shadow-lg transform transition hover:scale-105 active:scale-95 flex flex-col items-center gap-1 cursor-pointer border-2 border-amber-400/50">
+                        <div class="flex items-center gap-2 font-bold text-xl">
+                            <span>🏴‍☠️</span>
+                            <span>Nivell Difícil</span>
+                        </div>
+                        <span class="text-xs text-amber-100">Nombres grans, decimals i resta</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pantalla de Problema (Dinàmica) -->
+        <section id="problem-screen" class="hidden parchment rounded-3xl p-6 sm:p-8 flex flex-col gap-6 transition-all duration-300">
+            <!-- Capçalera del capítol -->
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-amber-900/20 pb-4">
+                <div class="flex items-center gap-3">
+                    <span id="problem-icon" class="text-4xl bg-amber-900/10 p-3 rounded-2xl">🚢</span>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="problem-tag" class="text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-200/70 px-2.5 py-1 rounded-full">Capítol 1</span>
+                            <span id="difficulty-badge" class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full"></span>
+                        </div>
+                        <h2 id="problem-title" class="font-pirate text-2xl sm:text-3xl font-bold text-amber-950 mt-1">Naufragi d'un vaixell</h2>
+                    </div>
+                </div>
+                <button onclick="toggleHint()" class="bg-sky-700 hover:bg-sky-800 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow flex items-center gap-2 transition cursor-pointer">
+                    <span>💡</span>
+                    <span>Ajuda Visual</span>
+                </button>
+            </div>
+
+            <!-- Enunciat de la història amb il·lustració -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center bg-white/60 p-5 rounded-2xl border border-amber-900/10">
+                <div id="problem-illustration" class="md:col-span-5 w-full rounded-xl overflow-hidden shadow-md border border-amber-900/20 bg-slate-900">
+                    <!-- Il·lustració SVG dinàmica per a cada capítol -->
+                </div>
+                <div id="problem-story" class="md:col-span-7 text-base sm:text-lg text-amber-950 leading-relaxed space-y-3">
+                    <!-- S'omple via JS -->
+                </div>
+            </div>
+
+            <!-- Caixa d'Ajuda Visual / Pista (Oculta per defecte) -->
+            <div id="hint-box" class="hidden bg-sky-100/90 border-2 border-sky-400 rounded-2xl p-5 text-sky-950 transition-all">
+                <h4 class="font-bold text-sky-900 flex items-center gap-2 mb-2">
+                    <span>🧭</span> Pista del Capità:
+                </h4>
+                <p id="hint-text" class="text-sm sm:text-base mb-3"></p>
+                <div id="visual-aid" class="bg-white/80 p-4 rounded-xl border border-sky-200 flex flex-wrap gap-2 justify-center items-center">
+                    <!-- Representació visual interactiva/gràfica -->
+                </div>
+            </div>
+
+            <!-- Zona de Preguntes i Respostes -->
+            <div id="questions-area" class="bg-amber-900/5 p-5 sm:p-6 rounded-2xl border-2 border-amber-900/20 flex flex-col gap-4">
+                <!-- Inputs dinàmics -->
+            </div>
+
+            <!-- Missatge de Feedback -->
+            <div id="feedback-box" class="hidden p-4 rounded-2xl font-medium text-sm sm:text-base flex items-start gap-3">
+                <span id="feedback-icon" class="text-2xl"></span>
+                <div id="feedback-text" class="flex-1"></div>
+            </div>
+
+            <!-- Botons d'Acció -->
+            <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+                <button id="prev-btn" onclick="prevProblem()" class="hidden px-5 py-3 rounded-xl font-semibold text-amber-900 bg-amber-900/10 hover:bg-amber-900/20 transition cursor-pointer">
+                    ⬅️ Anterior
+                </button>
+                <div class="flex-1"></div>
+                <button id="check-btn" onclick="checkAnswer()" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-8 py-3.5 rounded-xl shadow-lg transform transition active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+                    <span>Comprovar Resposta</span>
+                    <span>✔️</span>
+                </button>
+                <button id="next-btn" onclick="nextProblem()" class="hidden w-full sm:w-auto bg-amber-600 hover:bg-amber-700 text-white font-bold px-8 py-3.5 rounded-xl shadow-lg transform transition active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+                    <span>Següent Capítol</span>
+                    <span>➡️</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Pantalla Final -->
+        <section id="end-screen" class="hidden parchment rounded-3xl p-6 sm:p-10 text-center flex flex-col items-center gap-6">
+            <!-- Il·lustració Final -->
+            <div class="w-full max-w-md mx-auto rounded-2xl overflow-hidden shadow-lg border-2 border-amber-900/30 bg-slate-900">
+                <svg viewBox="0 0 600 200" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="sunsetEnd" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#1e1b4b"/>
+                            <stop offset="50%" stop-color="#b45309"/>
+                            <stop offset="100%" stop-color="#f59e0b"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="600" height="200" fill="url(#sunsetEnd)"/>
+                    <circle cx="300" cy="130" r="55" fill="#fef08a" opacity="0.85"/>
+                    <rect x="0" y="130" width="600" height="70" fill="#0369a1"/>
+                    <path d="M0,130 Q150,120 300,130 T600,130 L600,200 L0,200 Z" fill="#0284c7" opacity="0.6"/>
+                    <g transform="translate(220, 45)">
+                        <path d="M20,75 L140,75 L120,98 L35,98 Z" fill="#451a03"/>
+                        <rect x="75" y="15" width="5" height="60" fill="#78350f"/>
+                        <path d="M80,18 Q125,40 80,68 Z" fill="#fef3c7"/>
+                        <path d="M75,25 Q40,45 75,68 Z" fill="#fde68a"/>
+                        <polygon points="75,15 50,20 75,26" fill="#10b981"/>
+                    </g>
+                    <g transform="translate(80, 120)">
+                        <rect x="0" y="20" width="70" height="40" rx="5" fill="#78350f" stroke="#451a03" stroke-width="3"/>
+                        <path d="M0,20 Q35,-5 70,20 Z" fill="#92400e" stroke="#451a03" stroke-width="3"/>
+                        <circle cx="20" cy="22" r="6" fill="#facc15"/>
+                        <circle cx="35" cy="20" r="7" fill="#fef08a"/>
+                        <circle cx="50" cy="22" r="6" fill="#facc15"/>
+                        <rect x="30" y="30" width="10" height="12" rx="2" fill="#fbbf24"/>
+                    </g>
+                </svg>
+            </div>
+            <h2 class="font-pirate text-3xl sm:text-5xl font-black text-amber-900">Missió Complerta!</h2>
+            <p class="text-base sm:text-lg text-amber-950 max-w-2xl leading-relaxed">
+                Enhorabona! Gràcies als vostres càlculs i al treball en equip, tant els nàufrags com els pirates heu pogut sortir de l'illa sans i estalvis, i amb les butxaques ben plenes de doblons d'or!
+            </p>
+
+            <!-- Resum de resultats -->
+            <div class="w-full max-w-xl bg-white/70 rounded-2xl p-5 border border-amber-900/20 text-left space-y-3">
+                <h3 class="font-bold text-amber-950 border-b border-amber-900/20 pb-2">📜 Diari de Bord (Resum):</h3>
+                <ul id="summary-list" class="space-y-2 text-sm sm:text-base text-amber-900">
+                    <!-- Resum generat per JS -->
+                </ul>
+            </div>
+
+            <button onclick="restartGame()" class="mt-2 bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-700 hover:to-blue-800 text-white font-bold text-lg px-8 py-4 rounded-2xl shadow-lg transform transition hover:scale-105 cursor-pointer flex items-center gap-2">
+                <span>🔄</span>
+                <span>Tornar a l'inici</span>
+            </button>
+        </section>
+
+    </main>
+
+    <!-- Peu de pàgina -->
+    <footer class="w-full max-w-4xl text-center text-sky-300/70 text-xs mt-6">
+        Activitat interactiva de matemàtiques • Basada en "Els nàufrags divideixen"
+    </footer>
+
+    <script>
+        // Il·lustracions SVG adaptades a Cicle Superior (estil còmic d'aventures) per a cada capítol
+        const chapterIllustrations = {
+            1: `
+                <svg viewBox="0 0 400 280" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="stormSky" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#0f172a"/>
+                            <stop offset="100%" stop-color="#1e293b"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="400" height="280" fill="url(#stormSky)"/>
+                    <polygon points="290,20 265,95 288,95 260,165 315,80 290,80" fill="#facc15" opacity="0.9"/>
+                    <path d="M20,45 Q60,10 120,35 Q170,10 230,40 Q280,15 350,45 Q310,75 230,65 Q140,80 50,65 Z" fill="#334155"/>
+                    <g transform="translate(80, 95) rotate(-14)">
+                        <path d="M10,75 L170,75 L145,110 L30,110 Z" fill="#78350f" stroke="#451a03" stroke-width="3"/>
+                        <rect x="85" y="10" width="6" height="65" fill="#451a03"/>
+                        <path d="M91,15 Q135,38 91,65 Z" fill="#e2e8f0"/>
+                        <path d="M85,22 Q45,42 85,65 Z" fill="#cbd5e1"/>
+                    </g>
+                    <g transform="translate(230, 195)">
+                        <path d="M0,12 Q35,28 70,12 L60,24 Q35,34 10,24 Z" fill="#ea580c" stroke="#9a3412" stroke-width="2"/>
+                        <circle cx="20" cy="10" r="5" fill="#fde047"/>
+                        <circle cx="35" cy="9" r="5" fill="#fde047"/>
+                        <circle cx="50" cy="10" r="5" fill="#fde047"/>
+                    </g>
+                    <path d="M0,190 Q50,170 100,190 T200,190 T300,190 T400,190 L400,280 L0,280 Z" fill="#0369a1"/>
+                    <path d="M0,215 Q60,195 120,215 T240,215 T360,215 L400,215 L400,280 L0,280 Z" fill="#0284c7" opacity="0.6"/>
+                </svg>
+            `,
+            2: `
+                <svg viewBox="0 0 400 280" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="400" height="280" fill="#0284c7"/>
+                    <circle cx="340" cy="50" r="35" fill="#fef08a" opacity="0.9"/>
+                    <ellipse cx="200" cy="145" rx="165" ry="95" fill="#ea580c" stroke="#9a3412" stroke-width="8"/>
+                    <ellipse cx="200" cy="145" rx="140" ry="75" fill="#fdba74"/>
+                    <rect x="115" y="82" width="18" height="126" rx="4" fill="#92400e"/>
+                    <rect x="267" y="82" width="18" height="126" rx="4" fill="#92400e"/>
+                    <rect x="155" y="105" width="90" height="80" rx="8" fill="#78350f" stroke="#451a03" stroke-width="4"/>
+                    <text x="200" y="123" fill="#fef3c7" font-size="11" font-weight="bold" text-anchor="middle">PROVISIONS</text>
+                    <rect x="168" y="135" width="14" height="35" rx="4" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/>
+                    <rect x="171" y="130" width="8" height="5" fill="#1d4ed8"/>
+                    <rect x="188" y="135" width="14" height="35" rx="4" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/>
+                    <rect x="191" y="130" width="8" height="5" fill="#1d4ed8"/>
+                    <rect x="210" y="138" width="24" height="12" rx="3" fill="#d97706" stroke="#fef08a" stroke-width="1.5"/>
+                    <rect x="210" y="155" width="24" height="12" rx="3" fill="#b45309" stroke="#fef08a" stroke-width="1.5"/>
+                    <line x1="90" y1="45" x2="160" y2="115" stroke="#78350f" stroke-width="6" stroke-linecap="round"/>
+                    <line x1="310" y1="245" x2="240" y2="175" stroke="#78350f" stroke-width="6" stroke-linecap="round"/>
+                </svg>
+            `,
+            3: `
+                <svg viewBox="0 0 400 280" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="400" height="280" fill="#38bdf8"/>
+                    <rect x="0" y="140" width="400" height="60" fill="#0284c7"/>
+                    <path d="M0,180 Q200,150 400,185 L400,280 L0,280 Z" fill="#fde047"/>
+                    <polygon points="75,190 125,130 175,190" fill="#854d0e" stroke="#422006" stroke-width="3"/>
+                    <polygon points="105,190 125,155 145,190" fill="#292524"/>
+                    <g transform="translate(215, 195)">
+                        <line x1="0" y1="20" x2="30" y2="10" stroke="#78350f" stroke-width="5" stroke-linecap="round"/>
+                        <line x1="5" y1="10" x2="28" y2="22" stroke="#78350f" stroke-width="5" stroke-linecap="round"/>
+                        <path d="M15,15 Q5,0 15,-12 Q25,0 15,15 Z" fill="#ef4444"/>
+                        <path d="M15,15 Q10,5 15,-4 Q20,5 15,15 Z" fill="#facc15"/>
+                    </g>
+                    <path d="M310,200 Q295,140 315,90" stroke="#78350f" stroke-width="10" fill="none" stroke-linecap="round"/>
+                    <path d="M315,90 Q270,75 255,105 M315,90 Q360,75 375,105 M315,90 Q280,55 265,70 M315,90 Q350,55 365,70" stroke="#16a34a" stroke-width="7" fill="none" stroke-linecap="round"/>
+                    <rect x="25" y="25" width="95" height="75" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="2" transform="rotate(-6 25 25)"/>
+                    <line x1="38" y1="42" x2="95" y2="36" stroke="#78350f" stroke-width="3"/>
+                    <line x1="40" y1="56" x2="100" y2="50" stroke="#78350f" stroke-width="3"/>
+                    <line x1="42" y1="70" x2="88" y2="65" stroke="#78350f" stroke-width="3"/>
+                </svg>
+            `,
+            4: `
+                <svg viewBox="0 0 400 280" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="400" height="280" fill="#15803d"/>
+                    <circle cx="40" cy="40" r="65" fill="#166534"/>
+                    <circle cx="360" cy="50" r="75" fill="#166534"/>
+                    <ellipse cx="200" cy="200" rx="140" ry="55" fill="#a16207"/>
+                    <ellipse cx="200" cy="205" rx="95" ry="35" fill="#422006"/>
+                    <g transform="translate(145, 135)">
+                        <rect x="0" y="35" width="110" height="55" rx="6" fill="#78350f" stroke="#451a03" stroke-width="4"/>
+                        <path d="M0,35 Q55,-5 110,35 Z" fill="#92400e" stroke="#451a03" stroke-width="4"/>
+                        <circle cx="25" cy="36" r="10" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>
+                        <circle cx="45" cy="32" r="11" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5"/>
+                        <circle cx="65" cy="32" r="11" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>
+                        <circle cx="85" cy="36" r="10" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5"/>
+                        <rect x="47" y="48" width="16" height="20" rx="3" fill="#fbbf24" stroke="#78350f" stroke-width="2"/>
+                    </g>
+                    <g transform="translate(275, 45) rotate(10)">
+                        <rect x="0" y="0" width="90" height="70" rx="4" fill="#fef3c7" stroke="#92400e" stroke-width="2"/>
+                        <path d="M15,50 Q40,20 70,35" stroke="#78350f" stroke-width="2" stroke-dasharray="4,4" fill="none"/>
+                        <text x="65" y="42" fill="#dc2626" font-size="20" font-weight="black">X</text>
+                    </g>
+                    <line x1="95" y1="115" x2="125" y2="195" stroke="#78350f" stroke-width="6" stroke-linecap="round"/>
+                    <path d="M115,190 L135,190 L130,215 L120,215 Z" fill="#94a3b8"/>
+                </svg>
+            `,
+            5: `
+                <svg viewBox="0 0 400 280" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="skyFinal" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#0ea5e9"/>
+                            <stop offset="100%" stop-color="#bae6fd"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="400" height="280" fill="url(#skyFinal)"/>
+                    <rect x="0" y="130" width="400" height="75" fill="#0284c7"/>
+                    <g transform="translate(245, 55)">
+                        <path d="M10,60 L125,60 L108,82 L25,82 Z" fill="#1e293b"/>
+                        <rect x="65" y="10" width="5" height="50" fill="#0f172a"/>
+                        <path d="M70,12 Q105,30 70,52 Z" fill="#f8fafc"/>
+                        <rect x="65" y="4" width="18" height="12" fill="#0f172a"/>
+                        <circle cx="74" cy="10" r="2.5" fill="#ffffff"/>
+                    </g>
+                    <path d="M0,190 Q200,175 400,195 L400,280 L0,280 Z" fill="#fde047"/>
+                    <g transform="translate(115, 115)">
+                        <rect x="0" y="30" width="65" height="24" rx="10" fill="#2563eb"/>
+                        <rect x="105" y="30" width="65" height="24" rx="10" fill="#dc2626"/>
+                        <circle cx="85" cy="42" r="18" fill="#fdba74" stroke="#9a3412" stroke-width="2"/>
+                    </g>
+                    <g transform="translate(200, 65)">
+                        <circle cx="0" cy="0" r="28" fill="#facc15" stroke="#b45309" stroke-width="4"/>
+                        <circle cx="0" cy="0" r="20" fill="none" stroke="#fef08a" stroke-width="2" stroke-dasharray="4,3"/>
+                        <text x="0" y="8" fill="#92400e" font-size="22" font-weight="black" text-anchor="middle">$</text>
+                    </g>
+                </svg>
+            `
+        };
+
+        // Base de dades amb les dues versions: 'normal' (sense decimals) i 'hard' (versió difícil)
+        const problemsData = {
+            normal: [
+                {
+                    id: 1,
+                    tag: "Capítol 1 de 5",
+                    icon: "🚢",
+                    title: "Naufragi d'un vaixell",
+                    story: `
+                        <p>El vaixell on viatgen <strong>un capità</strong>, <strong>quatre companys mariners</strong> i <strong>23 persones més</strong> que van de viatge pateix una forta tempesta i comença a enfonsar-se.</p>
+                        <p>Per sobreviure han d'<strong>ASSIGNAR</strong> el mateix nombre de persones en cadascun dels bots salvavides que hi ha al vaixell.</p>
+                        <p class="bg-amber-100/80 p-3 rounded-xl border-l-4 border-amber-600 font-medium">
+                            Tenint en compte que són <strong>1 + 4 + 23 = 28 persones</strong>, i van <strong>4 persones per bot</strong>...
+                        </p>
+                    `,
+                    hint: "Hem de repartir el total de 28 persones en grups de 4 persones per cada bot salvavides (28 ÷ 4).",
+                    visualAid: () => {
+                        let html = '<div class="flex flex-wrap gap-2 justify-center">';
+                        for (let i = 1; i <= 7; i++) {
+                            html += `<div class="bg-sky-100 border border-sky-400 rounded-lg p-2 text-center shadow-sm">
+                                        <div class="text-xs font-bold text-sky-800 mb-1">Bot ${i}</div>
+                                        <div class="text-base">🧑🧑🧑🧑</div>
+                                     </div>`;
+                        }
+                        html += '</div>';
+                        return html;
+                    },
+                    questions: [
+                        {
+                            id: "q1",
+                            label: "Quants bots salvavides hi ha al vaixell?",
+                            unit: "bots salvavides",
+                            answer: 7,
+                            tolerance: 0
+                        }
+                    ],
+                    successExplanation: "Exacte! 28 persones dividides entre 4 persones per bot fan un total de <strong>7 bots salvavides</strong>.",
+                    summaryText: "<strong>Capítol 1:</strong> Vam repartir 28 persones en <strong>7 bots salvavides</strong> (4 a cada bot)."
+                },
+                {
+                    id: 2,
+                    tag: "Capítol 2 de 5",
+                    icon: "🚣",
+                    title: "Bot salvavides",
+                    story: `
+                        <p>A cada bot salvavides hi ha una caixa amb provisions que conté <strong>16 botelles d'aigua</strong> i <strong>12 barretes energètiques</strong>.</p>
+                        <p>Per <strong>RACIONAR</strong> les provisions, reparteixen les botelles d'aigua i les barretes a parts iguals entre les <strong>quatre persones</strong> que hi ha a cada bot.</p>
+                    `,
+                    hint: "Divideix les 16 botelles d'aigua entre les 4 persones (16 ÷ 4) i les 12 barretes entre les 4 persones (12 ÷ 4).",
+                    visualAid: () => {
+                        let html = '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full">';
+                        for (let p = 1; p <= 4; p++) {
+                            html += `<div class="bg-amber-50 border border-amber-300 rounded-lg p-2 text-center">
+                                        <div class="text-xs font-bold text-amber-900 mb-1">Persona ${p}</div>
+                                        <div class="text-sm">💧💧💧💧</div>
+                                        <div class="text-sm mt-1">🍫🍫🍫</div>
+                                     </div>`;
+                        }
+                        html += '</div>';
+                        return html;
+                    },
+                    questions: [
+                        {
+                            id: "q2_water",
+                            label: "Quantes botelles d'aigua li corresponen a cadascun?",
+                            unit: "botelles d'aigua",
+                            answer: 4,
+                            tolerance: 0
+                        },
+                        {
+                            id: "q2_bars",
+                            label: "Quantes barretes energètiques li corresponen a cadascun?",
+                            unit: "barretes",
+                            answer: 3,
+                            tolerance: 0
+                        }
+                    ],
+                    successExplanation: "Molt ben calculat! 16 ÷ 4 = <strong>4 botelles d'aigua</strong> i 12 ÷ 4 = <strong>3 barretes energètiques</strong> per a cada persona.",
+                    summaryText: "<strong>Capítol 2:</strong> Cada persona va rebre <strong>4 botelles d'aigua</strong> i <strong>3 barretes</strong>."
+                },
+                {
+                    id: 3,
+                    tag: "Capítol 3 de 5",
+                    icon: "🏝️",
+                    title: "Nàufrags en illa deserta",
+                    story: `
+                        <p>Dos dels bots salvavides han arribat a la mateixa illa deserta. Com que són <strong>8 persones</strong>, decideixen fer un llistat de tasques per poder sobreviure i <strong>DISTRIBUIR-LES</strong> entre tots:</p>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs bg-amber-100/70 p-3 rounded-xl border border-amber-800/20 my-2">
+                            <span>1. Inspeccionar terreny</span>
+                            <span>2. Buscar llenya</span>
+                            <span>3. Fer un mapa</span>
+                            <span>4. Vigia</span>
+                            <span>5. Cuidar el foc</span>
+                            <span>6. Buscar aigua</span>
+                            <span>7. Buscar fruits</span>
+                            <span>8. Pescar</span>
+                            <span>9. Caçar</span>
+                            <span>10. Buscar pals grans</span>
+                            <span>11. Construir cabanya</span>
+                            <span>12. Construir barques</span>
+                            <span>13. Cuinar</span>
+                            <span>14. Netejar</span>
+                            <span>15. Fabricar eines</span>
+                            <span>16. Fulles de palmera</span>
+                        </div>
+                        <p>Hi ha <strong>16 tasques</strong> en total i cada feina només la pot fer una sola persona.</p>
+                    `,
+                    hint: "Compta el total de feines de la llista (16 tasques) i reparteix-les entre les 8 persones que hi ha a l'illa (16 ÷ 8).",
+                    visualAid: () => {
+                        return `<div class="text-center text-sm font-medium text-sky-900">
+                                    📋 <strong>16 tasques</strong> repartides entre 🏝️ <strong>8 persones</strong> = <strong>16 ÷ 8</strong>
+                                </div>`;
+                    },
+                    questions: [
+                        {
+                            id: "q3",
+                            label: "Quantes tasques ha de realitzar cada persona?",
+                            unit: "tasques per persona",
+                            answer: 2,
+                            tolerance: 0
+                        }
+                    ],
+                    successExplanation: "Genial! 16 tasques dividides entre 8 nàufrags fan <strong>2 tasques</strong> per a cada persona.",
+                    summaryText: "<strong>Capítol 3:</strong> Es van repartir les 16 feines tocant a <strong>2 tasques per persona</strong>."
+                },
+                {
+                    id: 4,
+                    tag: "Capítol 4 de 5",
+                    icon: "🏴‍☠️",
+                    title: "Pirates a l'illa deserta",
+                    story: `
+                        <p>L'illa no està tan deserta com es pensaven, ja que hi ha un grup de pirates buscant un tresor.</p>
+                        <p>Un petit grup de pirates segueixen el mapa, fan forats a terra i troben un bagul amb <strong>120 doblons d'or</strong>. Tornen al campament i <strong>REPARTEIXEN</strong> entre tots els doblons.</p>
+                        <p class="bg-amber-100/80 p-3 rounded-xl border-l-4 border-amber-600 font-medium">
+                            Si cada pirata rep <strong>12 doblons</strong>...
+                        </p>
+                    `,
+                    hint: "Si tenim 120 doblons en total i fem grups de 12 doblons per a cada pirata, quants grups podem fer? (120 ÷ 12).",
+                    visualAid: () => {
+                        return `<div class="text-center text-sm font-medium text-sky-900">
+                                    🪙 <strong>120 doblons d'or</strong> ÷ 💰 <strong>12 doblons/pirata</strong> = Nombre de pirates
+                                </div>`;
+                    },
+                    questions: [
+                        {
+                            id: "q4",
+                            label: "Quants pirates hi ha en total?",
+                            unit: "pirates",
+                            answer: 10,
+                            tolerance: 0
+                        }
+                    ],
+                    successExplanation: "Correcte! 120 doblons dividits entre 12 doblons per pirata ens indica que hi ha <strong>10 pirates</strong> en total.",
+                    summaryText: "<strong>Capítol 4:</strong> Vam descobrir que hi havia <strong>10 pirates</strong> (120 ÷ 12)."
+                },
+                {
+                    id: 5,
+                    tag: "Capítol 5 de 5",
+                    icon: "🤝",
+                    title: "Els nàufrags i els pirates",
+                    story: `
+                        <p>Quan els pirates van a agafar les seves barques per tornar al seu vaixell amb el tresor, s'adonen que les barques s'han soltat! Recorrent l'illa, es troben amb els nàufrags que han fabricat bots suficients per anar tots junts al vaixell pirata.</p>
+                        <p>Els nàufrags arriben a un acord amb els pirates: els deixaran pujar als bots a canvi de <strong>repartir entre tots un tresor de 126 doblons d'or</strong>.</p>
+                        <p class="bg-amber-100/80 p-3 rounded-xl border-l-4 border-amber-600 font-medium">
+                            Si hi ha <strong>126 doblons</strong>, i són <strong>10 pirates i 8 nàufrags</strong>...
+                        </p>
+                    `,
+                    hint: "Primer suma totes les persones que pugen als bots: 10 pirates + 8 nàufrags = 18 persones. Després divideix els 126 doblons entre 18 (126 ÷ 18).",
+                    visualAid: () => {
+                        return `<div class="text-center text-sm font-medium text-sky-900 space-y-1">
+                                    <div>🏴‍☠️ 10 pirates + 🧑 8 nàufrags = <strong>18 persones en total</strong></div>
+                                    <div>🪙 126 doblons ÷ 18 persones = <strong>7 doblons exactes!</strong></div>
+                                </div>`;
+                    },
+                    questions: [
+                        {
+                            id: "q5",
+                            label: "Quants doblons li corresponen a cadascun?",
+                            unit: "doblons per persona",
+                            answer: 7,
+                            tolerance: 0
+                        }
+                    ],
+                    successExplanation: "Impressionant! Entre 10 pirates i 8 nàufrags són <strong>18 persones</strong>. 126 ÷ 18 = <strong>7 doblons d'or</strong> exactes per a cadascun!",
+                    summaryText: "<strong>Capítol 5:</strong> Tracte fet! Cada un dels 18 supervivents es va endur <strong>7 doblons d'or</strong>."
+                }
+            ],
+            hard: [
+                {
+                    id: 1,
+                    tag: "Capítol 1 de 5",
+                    icon: "🚢",
+                    title: "Naufragi d'un vaixell",
+                    story: `
+                        <p>El vaixell on viatja <strong>un capità</strong>, <strong>255 companys mariners</strong> i <strong>1.536 persones més</strong>, que van de viatge, sofreixen una forta tempesta i comencen a enfonsar-se.</p>
+                        <p>Per sobreviure han d'<strong>ASSIGNAR</strong> el mateix nombre de persones en cadascun dels bots salvavides que hi ha al vaixell.</p>
+                        <p class="bg-amber-100/80 p-3 rounded-xl border-l-4 border-amber-600 font-medium">
+                            Tenint en compte que són <strong>1 + 255 + 1.536 = 1.792 persones</strong>, i van <strong>8 persones per bot</strong>...
+                        </p>
+                    `,
+                    hint: "Hem de dividir el total de 1.792 persones en grups de 8 persones per cada bot salvavides (1792 ÷ 8).",
+                    visualAid: () => {
+                        return `<div class="text-center text-sm font-medium text-sky-900">
+                                    🚢 <strong>1.792 persones</strong> ÷ 🚣 <strong>8 persones per bot</strong> = Nombre de bots
+                                </div>`;
+                    },
+                    questions: [
+                        {
+                            id: "q1",
+                            label: "Quants bots salvavides hi ha al vaixell?",
+                            unit: "bots salvavides",
+                            answer: 224,
+                            tolerance: 0
+                        }
+                    ],
+                    successExplanation: "Exacte! 1.792 persones dividides entre 8 persones per bot fan un total de <strong>224 bots salvavides</strong>.",
+                    summaryText: "<strong>Capítol 1:</strong> Vam repartir 1.792 persones en <strong>224 bots salvavides</strong> (8 a cada bot)."
+                },
+                {
+                    id: 2,
+                    tag: "Capítol 2 de 5",
+                    icon: "🚣",
+                    title: "Bot salvavides",
+                    story: `
+                        <p>A cada bot salvavides hi ha una caixa amb provisions que conté <strong>20 botelles d'aigua</strong> i <strong>24 barretes energètiques</strong>.</p>
+                        <p>Per <strong>RACIONAR</strong> les provisions, reparteixen les botelles d'aigua i les barretes entre les <strong>vuit persones</strong> que hi ha a cada bot.</p>
+                    `,
+                    hint: "Divideix les 20 botelles d'aigua entre les 8 persones (20 ÷ 8 = 2,5) i les 24 barretes entre les 8 persones (24 ÷ 8).",
+                    visualAid: () => {
+                        return `<div class="text-center text-sm font-medium text-sky-900 space-y-1">
+                                    <div>💧 <strong>20 botelles ÷ 8 persones</strong> = 2 botelles senceres i mitja (<strong>2,5</strong>)</div>
+                                    <div>🍫 <strong>24 barretes ÷ 8 persones</strong> = <strong>3</strong> barretes</div>
+                                </div>`;
+                    },
+                    questions: [
+                        {
+                            id: "q2_water",
+                            label: "Quantes botelles d'aigua li corresponen a cadascun? (Pots usar decimals)",
+                            unit: "botelles d'aigua",
+                            answer: 2.5,
+                            tolerance: 0.01
+                        },
+                        {
+                            id: "q2_bars",
+                            label: "Quantes barretes energètiques li corresponen a cadascun?",
+                            unit: "barretes",
+                            answer: 3,
+                            tolerance: 0
+                        }
+                    ],
+                    successExplanation: "Molt ben calculat! 20 ÷ 8 = <strong>2,5 botelles d'aigua</strong> i 24 ÷ 8 = <strong>3 barretes energètiques</strong> per a cada persona.",
+                    summaryText: "<strong>Capítol 2:</strong> Cada persona va rebre <strong>2,5 botelles d'aigua</strong> i <strong>3 barretes</strong>."
+                },
+                {
+                    id: 3,
+                    tag: "Capítol 3 de 5",
+                    icon: "🏝️",
+                    title: "Nàufrags en illa deserta",
+                    story: `
+                        <p>Quatre dels bots salvavides han arribat a la mateixa illa deserta. Com que són <strong>32 persones</strong>, decideixen fer un llistat de tasques per poder sobreviure i <strong>DISTRIBUIR-LES</strong> entre tots:</p>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs bg-amber-100/70 p-3 rounded-xl border border-amber-800/20 my-2">
+                            <span>1. Inspeccionar terreny</span>
+                            <span>2. Buscar llenya</span>
+                            <span>3. Buscar fruits</span>
+                            <span>4. Buscar pals grans</span>
+                            <span>5. Cuinar</span>
+                            <span>6. Fer un mapa</span>
+                            <span>7. Cuidar el foc</span>
+                            <span>8. Vigia</span>
+                            <span>9. Buscar aigua</span>
+                            <span>10. Pescar</span>
+                            <span>11. Caçar</span>
+                            <span>12. Construir cabanya</span>
+                            <span>13. Construir barques</span>
+                            <span>14. Netejar</span>
+                            <span>15. Fabricar eines</span>
+                            <span>16. Fulles de palmera</span>
+                        </div>
+                        <p class="bg-amber-100/80 p-3 rounded-xl border-l-4 border-amber-600 font-medium">
+                            Hi ha <strong>16 tasques</strong>, i <strong>cada feina només la poden fer dues persones</strong>.
+                        </p>
+                    `,
+                    hint: "Si cada una de les 16 tasques necessita 2 persones, en total hi ha 16 × 2 = 32 llocs de treball per repartir entre 32 persones.",
+                    visualAid: () => {
+                        return `<div class="text-center text-sm font-medium text-sky-900">
+                                    📋 <strong>16 tasques × 2 persones/tasca</strong> = 32 llocs de feina ÷ 🏝️ <strong>32 persones</strong>
+                                </div>`;
+                    },
+                    questions: [
+                        {
+                            id: "q3",
+                            label: "Quantes tasques ha de realitzar cada persona?",
+                            unit: "tasques per persona",
+                            answer: 1,
+                            tolerance: 0
+                        }
+                    ],
+                    successExplanation: "Genial! Com que hi ha 16 tasques i van per parelles (16 × 2 = 32), a cada una de les 32 persones li toca fer <strong>1 tasca</strong>.",
+                    summaryText: "<strong>Capítol 3:</strong> Es van repartir les 16 feines per parelles tocant a <strong>1 tasca per persona</strong>."
+                },
+                {
+                    id: 4,
+                    tag: "Capítol 4 de 5",
+                    icon: "🏴‍☠️",
+                    title: "Pirates a l'illa deserta",
+                    story: `
+                        <p>L'illa no està tan deserta com es pensaven, ja que hi ha un grup de pirates buscant un tresor.</p>
+                        <p>Un grup de pirates segueixen el mapa que indica on està el tresor, fan forats a terra i troben un bagul amb <strong>996 doblons d'or</strong>. Tornen al lloc on estan els altres a l'illa i <strong>REPARTEIXEN</strong> entre tots els doblons.</p>
+                        <p class="bg-amber-100/80 p-3 rounded-xl border-l-4 border-amber-600 font-medium">
+                            Si cada pirata rep <strong>12 doblons</strong>...
+                        </p>
+                    `,
+                    hint: "Divideix el total de 996 doblons entre els 12 doblons que rep cada pirata (996 ÷ 12).",
+                    visualAid: () => {
+                        return `<div class="text-center text-sm font-medium text-sky-900">
+                                    🪙 <strong>996 doblons d'or</strong> ÷ 💰 <strong>12 doblons/pirata</strong> = Nombre de pirates
+                                </div>`;
+                    },
+                    questions: [
+                        {
+                            id: "q4",
+                            label: "Quants pirates hi ha en total?",
+                            unit: "pirates",
+                            answer: 83,
+                            tolerance: 0
+                        }
+                    ],
+                    successExplanation: "Correcte! 996 doblons dividits entre 12 doblons per pirata ens indica que hi ha <strong>83 pirates</strong> en total.",
+                    summaryText: "<strong>Capítol 4:</strong> Vam descobrir que hi havia <strong>83 pirates</strong> (996 ÷ 12)."
+                },
+                {
+                    id: 5,
+                    tag: "Capítol 5 de 5",
+                    icon: "🤝",
+                    title: "Els nàufrags i els pirates",
+                    story: `
+                        <p>Quan els pirates van a agafar les seves barques per tornar al seu vaixell amb el tresor, les barques s'han soltat. Recorrent l'illa, es troben amb els nàufrags que han fabricat bots suficients per anar tots junts al vaixell pirata i sortir de l'illa.</p>
+                        <p>Els nàufrags arriben a l'acord amb els pirates per poder usar els bots a canvi de <strong>repartir entre tots el tresor</strong>.</p>
+                        <p class="bg-amber-100/80 p-3 rounded-xl border-l-4 border-amber-600 font-medium">
+                            Hi ha <strong>996 doblons</strong>, i són <strong>83 pirates i 32 nàufrags</strong>.
+                        </p>
+                    `,
+                    hint: "Primer suma el total de persones: 83 pirates + 32 nàufrags = 115 persones. Després fes la divisió entera 996 ÷ 115 per saber el quocient (doblons per persona) i el residu (doblons que sobren).",
+                    visualAid: () => {
+                        return `<div class="text-center text-sm font-medium text-sky-900 space-y-1">
+                                    <div>🏴‍☠️ 83 pirates + 🧑 32 nàufrags = <strong>115 persones en total</strong></div>
+                                    <div>🪙 996 ÷ 115 = <strong>8</strong> (quocient) i en sobren <strong>76</strong> (residu), perquè 115 × 8 = 920</div>
+                                </div>`;
+                    },
+                    questions: [
+                        {
+                            id: "q5_each",
+                            label: "Quants doblons sencers li corresponen a cadascun?",
+                            unit: "doblons per persona",
+                            answer: 8,
+                            tolerance: 0
+                        },
+                        {
+                            id: "q5_rem",
+                            label: "Quants doblons sobraran?",
+                            unit: "doblons sobrants",
+                            answer: 76,
+                            tolerance: 0
+                        },
+                        {
+                            id: "q5_consensus",
+                            type: "text",
+                            label: "Què podrien fer per arribar a un consens amb els doblons que sobren?",
+                            placeholder: "Escriu la teva proposta (ex: comprar menjar per al viatge, guardar-los per reparar el vaixell...)"
+                        }
+                    ],
+                    successExplanation: "Excel·lent! Entre 83 pirates i 32 nàufrags són <strong>115 persones</strong>. 996 ÷ 115 dona <strong>8 doblons</strong> per a cadascun i en sobren <strong>76 doblons</strong>. Bona proposta de consens!",
+                    summaryText: "<strong>Capítol 5:</strong> De 996 doblons entre 115 persones en van tocar <strong>8 a cadascun</strong> i en van sobrar <strong>76</strong>."
+                }
+            ]
+        };
+
+        let currentDifficulty = 'normal';
+        let currentProblemIndex = 0;
+        let completedProblems = new Set();
+
+        // Iniciar l'aventura amb la dificultat escollida
+        function startGame(difficulty) {
+            currentDifficulty = difficulty;
+            currentProblemIndex = 0;
+            completedProblems.clear();
+
+            const badge = document.getElementById('difficulty-badge');
+            if (difficulty === 'normal') {
+                badge.textContent = 'Nivell Normal';
+                badge.className = 'text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-200 text-emerald-900';
+            } else {
+                badge.textContent = 'Nivell Difícil';
+                badge.className = 'text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-red-200 text-red-900';
+            }
+
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('end-screen').classList.add('hidden');
+            document.getElementById('problem-screen').classList.remove('hidden');
+            document.getElementById('progress-container').classList.remove('hidden');
+
+            renderProblem(currentProblemIndex);
+        }
+
+        // Renderitzar el problema actual
+        function renderProblem(index) {
+            const problems = problemsData[currentDifficulty];
+            const problem = problems[index];
+            
+            // Actualitzar barra de progrés
+            document.getElementById('step-label').textContent = `Capítol ${index + 1} de ${problems.length}`;
+            document.getElementById('score-label').textContent = `Completats: ${completedProblems.size}/${problems.length}`;
+            const progressPercent = ((index + 1) / problems.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+
+            // Omplir textos i icones
+            document.getElementById('problem-icon').textContent = problem.icon;
+            document.getElementById('problem-tag').textContent = problem.tag;
+            document.getElementById('problem-title').textContent = problem.title;
+            document.getElementById('problem-illustration').innerHTML = chapterIllustrations[problem.id] || '';
+            document.getElementById('problem-story').innerHTML = problem.story;
+
+            // Amagar pista i feedback
+            document.getElementById('hint-box').classList.add('hidden');
+            document.getElementById('hint-text').textContent = problem.hint;
+            document.getElementById('visual-aid').innerHTML = problem.visualAid();
+
+            const feedbackBox = document.getElementById('feedback-box');
+            feedbackBox.classList.add('hidden');
+
+            // Generar inputs de preguntes
+            const questionsArea = document.getElementById('questions-area');
+            questionsArea.innerHTML = '';
+
+            problem.questions.forEach((q) => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'flex flex-col gap-2';
+
+                if (q.type === 'text') {
+                    wrapper.innerHTML = `
+                        <label for="${q.id}" class="font-bold text-amber-950 text-base sm:text-lg">${q.label}</label>
+                        <textarea id="${q.id}" rows="2" placeholder="${q.placeholder}"
+                            class="w-full px-4 py-3 text-base rounded-xl border-2 border-amber-900/30 bg-white text-amber-950 focus:outline-none focus:border-sky-600 transition"></textarea>
+                    `;
+                } else {
+                    wrapper.innerHTML = `
+                        <label for="${q.id}" class="font-bold text-amber-950 text-base sm:text-lg">${q.label}</label>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <input type="text" inputmode="decimal" id="${q.id}" placeholder="Escriu el resultat..." 
+                                class="w-44 sm:w-52 px-4 py-3 text-lg font-bold rounded-xl border-2 border-amber-900/30 bg-white text-amber-950 focus:outline-none focus:border-sky-600 transition"
+                                onkeypress="if(event.key === 'Enter') checkAnswer()">
+                            <span class="font-semibold text-amber-900/80">${q.unit}</span>
+                        </div>
+                    `;
+                }
+                questionsArea.appendChild(wrapper);
+            });
+
+            // Control dels botons de navegació
+            const prevBtn = document.getElementById('prev-btn');
+            if (index > 0) {
+                prevBtn.classList.remove('hidden');
+            } else {
+                prevBtn.classList.add('hidden');
+            }
+
+            document.getElementById('check-btn').classList.remove('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+        }
+
+        // Mostrar / Amagar ajuda visual
+        function toggleHint() {
+            const hintBox = document.getElementById('hint-box');
+            hintBox.classList.toggle('hidden');
+        }
+
+        // Comprovar respostes
+        function checkAnswer() {
+            const problems = problemsData[currentDifficulty];
+            const problem = problems[currentProblemIndex];
+            let allCorrect = true;
+
+            problem.questions.forEach(q => {
+                const inputEl = document.getElementById(q.id);
+
+                if (q.type === 'text') {
+                    const textVal = inputEl.value.trim();
+                    if (textVal.length < 3) {
+                        allCorrect = false;
+                        inputEl.classList.remove('border-emerald-500', 'bg-emerald-50');
+                        inputEl.classList.add('border-red-500', 'bg-red-50');
+                    } else {
+                        inputEl.classList.remove('border-red-500', 'bg-red-50', 'border-amber-900/30');
+                        inputEl.classList.add('border-emerald-500', 'bg-emerald-50');
+                    }
+                    return;
+                }
+
+                // Acceptar comes i punts per als decimals
+                const rawVal = inputEl.value.trim().replace(',', '.');
+                const numVal = parseFloat(rawVal);
+
+                if (isNaN(numVal) || Math.abs(numVal - q.answer) > q.tolerance) {
+                    allCorrect = false;
+                    inputEl.classList.remove('border-emerald-500', 'bg-emerald-50');
+                    inputEl.classList.add('border-red-500', 'bg-red-50');
+                } else {
+                    inputEl.classList.remove('border-red-500', 'bg-red-50', 'border-amber-900/30');
+                    inputEl.classList.add('border-emerald-500', 'bg-emerald-50');
+                }
+            });
+
+            const feedbackBox = document.getElementById('feedback-box');
+            const feedbackIcon = document.getElementById('feedback-icon');
+            const feedbackText = document.getElementById('feedback-text');
+
+            feedbackBox.classList.remove('hidden');
+
+            if (allCorrect) {
+                completedProblems.add(problem.id);
+                document.getElementById('score-label').textContent = `Completats: ${completedProblems.size}/${problems.length}`;
+
+                feedbackBox.className = 'p-4 rounded-2xl font-medium text-sm sm:text-base flex items-start gap-3 bg-emerald-100 text-emerald-950 border-2 border-emerald-500 shadow-sm';
+                feedbackIcon.textContent = '🎉';
+                feedbackText.innerHTML = `<strong>Molt bé!</strong> ${problem.successExplanation}`;
+
+                document.getElementById('check-btn').classList.add('hidden');
+                const nextBtn = document.getElementById('next-btn');
+                nextBtn.classList.remove('hidden');
+                nextBtn.innerHTML = currentProblemIndex === problems.length - 1 
+                    ? `<span>Veure Resum Final</span><span>🏆</span>` 
+                    : `<span>Següent Capítol</span><span>➡️</span>`;
+            } else {
+                feedbackBox.className = 'p-4 rounded-2xl font-medium text-sm sm:text-base flex items-start gap-3 bg-red-100 text-red-950 border-2 border-red-400';
+                feedbackIcon.textContent = '🧭';
+                feedbackText.innerHTML = `<strong>Torna-ho a provar!</strong> Revisa els càlculs o la resposta marcada en vermell. Pots prémer el botó <em>"💡 Ajuda Visual"</em> si necessites una pista.`;
+            }
+        }
+
+        // Anar al següent problema o pantalla final
+        function nextProblem() {
+            const problems = problemsData[currentDifficulty];
+            if (currentProblemIndex < problems.length - 1) {
+                currentProblemIndex++;
+                renderProblem(currentProblemIndex);
+            } else {
+                showEndScreen();
+            }
+        }
+
+        // Tornar al problema anterior
+        function prevProblem() {
+            if (currentProblemIndex > 0) {
+                currentProblemIndex--;
+                renderProblem(currentProblemIndex);
+            }
+        }
+
+        // Mostrar pantalla final
+        function showEndScreen() {
+            const problems = problemsData[currentDifficulty];
+            document.getElementById('problem-screen').classList.add('hidden');
+            document.getElementById('end-screen').classList.remove('hidden');
+
+            const summaryList = document.getElementById('summary-list');
+            summaryList.innerHTML = problems.map(p => `
+                <li class="flex items-start gap-2">
+                    <span>✅</span>
+                    <span>${p.summaryText}</span>
+                </li>
+            `).join('');
+        }
+
+        // Reiniciar joc
+        function restartGame() {
+            document.getElementById('end-screen').classList.add('hidden');
+            document.getElementById('problem-screen').classList.add('hidden');
+            document.getElementById('progress-container').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
